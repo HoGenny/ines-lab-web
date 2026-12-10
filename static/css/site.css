@@ -3823,32 +3823,60 @@ h2,
     font-size: clamp(.74rem, 1.15vw, .86rem) !important;
   }
 
-  .site-header .qe-submenu.show {
+  /* 하위 메뉴: 전체 화면과 같은 흰 카드 (마우스를 올리거나 누르면 열림) */
+  .site-header .qe-submenu.show,
+  .site-header .qe-nav-item:hover > .qe-submenu {
     position: absolute;
-    top: calc(100% - 6px);
+    top: calc(100% - 1px);
     left: 50%;
     display: block !important;
-    width: 230px;
+    width: 300px;
     margin: 0;
-    padding: .4rem;
-    border: 1px solid rgba(255,255,255,.14);
-    border-radius: 12px;
-    background: rgba(4,17,31,.96);
-    box-shadow: 0 22px 56px rgba(0,8,20,.34);
+    padding: 1.25rem;
+    border: 0;
+    border-top: 3px solid #0b4b89;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: 0 18px 42px rgba(0, 14, 34, .18);
     transform: translateX(-50%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
-  .site-header .qe-nav > .nav-item:last-child .qe-submenu.show {
+  .site-header .qe-nav > .nav-item:last-child > .qe-submenu {
     right: 0;
     left: auto;
     transform: none;
   }
 
-  .site-header .qe-submenu .qe-submenu-title { display: none; }
-  .site-header .qe-submenu .dropdown-item { color: #fff; }
-  .site-header .qe-submenu .dropdown-item small { color: rgba(255,255,255,.6); }
+  .site-header .qe-submenu .qe-submenu-title {
+    display: block;
+    margin: 0 0 .6rem;
+    padding: 0 .7rem .75rem;
+    border-bottom: 1px solid #dce2e9;
+    color: #0b2f5a;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .site-header .qe-submenu .dropdown-item {
+    display: flex;
+    flex-direction: column;
+    gap: .18rem;
+    padding: .68rem .7rem;
+    border-radius: 0;
+    background: transparent;
+    color: #18283a;
+    white-space: normal;
+  }
+
+  .site-header .qe-submenu .dropdown-item + .dropdown-item { border-top: 1px solid #edf0f3 !important; }
+  .site-header .qe-submenu .dropdown-item span { color: inherit; font-size: .86rem; font-weight: 700; }
+  .site-header .qe-submenu .dropdown-item small { color: #7c8996; font-size: .7rem; }
   .site-header .qe-submenu .dropdown-item:hover,
-  .site-header .qe-submenu .dropdown-item:focus { background: rgba(255,255,255,.08); }
+  .site-header .qe-submenu .dropdown-item:focus { background: #f0f5fb; color: #0c4b89; }
 }
 
 /* Modern iNES identity sizing. */
