@@ -97,3 +97,7 @@ python manage.py import_legacy --db /path/to/old/db.sqlite3 --files /path/to/old
 - 과제와 공지는 예전 번호를 그대로 써서 `/projects/3/`, `/notices/2/` 같은 주소가 이어집니다.
 - 내용이 이미 있으면 멈춥니다. 지우고 다시 옮길 때는 `--reset`을 붙입니다.
 - Docker에서는 예전 DB와 폴더를 컨테이너에 보이게 한 뒤 `docker compose exec web python manage.py import_legacy ...`로 실행합니다.
+
+## 사진 출처
+
+- Publications 표지: 가천관과 조형물, 사진 가천 / [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gachon.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (크기 조정). 화면에도 출처를 표시합니다.

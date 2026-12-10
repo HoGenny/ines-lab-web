@@ -10,4 +10,7 @@
     </h1>
   </div>
   {% include 'partials/_section_nav.html' with hero_tabs=True %}
+  {% if '/publications/' in request.path %}
+  <a class="category-hero-credit" href="https://commons.wikimedia.org/wiki/File:Gachon.jpg" target="_blank" rel="noopener noreferrer">Photo: 가천 / Wikimedia Commons, CC BY-SA 4.0</a>
+  {% endif %}
 </section>

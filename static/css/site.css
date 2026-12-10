@@ -2624,6 +2624,18 @@ h2,
 
 .category-hero-projects { background-image: url("../images/home2.jpeg"); }
 .category-hero-publications { background-image: url("../images/home.jpeg"); }
+
+/* 위키미디어 공용 사진의 저작자 표시 (CC BY-SA) */
+.category-hero-credit {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 14px;
+  font-size: 11px;
+  color: rgba(255,255,255,.62);
+}
+.category-hero-credit:hover { color: #fff; text-decoration: underline; }
+@media (max-width: 767px) { .category-hero-credit { top: auto; bottom: 6px; right: 10px; font-size: 9px; } }
 .category-hero-news { background-image: url("../images/home3.jpeg"); }
 .category-hero-research { background-image: url("../images/research_topic/web1.jpg"); }
 
@@ -3414,9 +3426,9 @@ h2,
 
 .category-hero-publications {
   background-color: #06182d;
-  /* Photo: Matheus Bertelli via Pexels (photo 34774320). */
-  background-image: url("../images/articles/conference-speaker-pexels-34774320.jpg");
-  background-position: center 48%;
+  /* Photo: 가천, Wikimedia Commons (File:Gachon.jpg), CC BY-SA 4.0. 가천관과 조형물 */
+  background-image: url("../images/campus/gachon_hall.jpg");
+  background-position: center 40%;
   background-size: cover;
   background-repeat: no-repeat;
 }
@@ -3451,7 +3463,7 @@ h2,
   .ines-hero-credit { right: 1rem; bottom: .75rem; font-size: .6rem; }
   .members-category-hero { background-position: 58% center; }
   .category-hero-publications {
-    background-position: 42% center;
+    background-position: 30% center;
     background-size: cover;
   }
   .category-hero-research { background-position: 62% center; }
