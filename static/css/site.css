@@ -3663,6 +3663,17 @@ h2,
 
 /* Compact screens: one row of scrollable text tabs under the logo (no hamburger). */
 @media (max-width: 1199.98px) {
+  /* 전체 화면처럼 사진 위 머리글은 투명하게 (그라데이션·그림자 없음) */
+  .home-site-header,
+  .category-site-header,
+  .site-header.home-site-header,
+  .site-header.category-site-header {
+    background: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
   .site-header .ines-menu-toggle { display: none !important; }
 
   .site-header .navbar {
@@ -3698,27 +3709,29 @@ h2,
   .site-header .qe-nav {
     display: flex;
     flex-flow: row nowrap;
-    gap: 1.4rem;
+    justify-content: space-between;
+    gap: .7rem;
     width: 100%;
     margin: 0 !important;
-    padding: 0 2rem 0 0;
+    padding: 0;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    /* 오른쪽 끝을 흐리게 해서 옆으로 더 있다는 걸 보여 준다 */
-    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2.5rem), transparent);
-    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2.5rem), transparent);
   }
 
+  /* 아주 좁은 화면에서 넘칠 때만: 가려진 쪽 끝을 흐리게 */
+  .site-header .qe-nav.has-more {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
+  }
   .site-header .qe-nav.is-scrolled {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
-  }
-
-  .site-header .qe-nav.is-end {
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem);
     mask-image: linear-gradient(90deg, transparent, #000 2.5rem);
+  }
+  .site-header .qe-nav.is-scrolled.has-more {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
   }
 
   .site-header .qe-nav::-webkit-scrollbar { display: none; }
@@ -3741,9 +3754,9 @@ h2,
     background: none !important;
     box-shadow: none !important;
     color: rgba(255,255,255,.66) !important;
-    font-size: .88rem !important;
+    font-size: clamp(.68rem, 3vw, .84rem) !important;
     font-weight: 500 !important;
-    letter-spacing: .01em;
+    letter-spacing: 0;
     white-space: nowrap;
   }
 
@@ -3771,8 +3784,71 @@ h2,
   .site-header .qe-nav > .nav-item > .nav-link.is-active { font-weight: 700 !important; }
   .site-header .qe-nav > .nav-item > .nav-link.is-active::after { transform: scaleX(1); }
 
-  /* 하위 메뉴는 열지 않는다. 각 페이지 위쪽 탭에서 고른다. */
+  /* 휴대폰에서는 'News and Notices'를 'News'로 줄여 한 줄에 다 들어가게 */
+  .site-header .nav-label-long { display: none; }
+
+  /* 휴대폰에서는 하위 메뉴를 열지 않는다. 각 페이지 위쪽 탭에서 고른다. */
   .site-header .qe-submenu { display: none !important; }
+}
+
+/* 태블릿 ~ 좁은 데스크톱: 전체 화면처럼 로고 오른쪽에 메뉴 한 줄, 글씨만 작게 */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .site-header .navbar {
+    flex-wrap: nowrap;
+    min-height: 76px !important;
+    padding: 0;
+  }
+
+  .site-header .navbar-brand { min-height: 76px; }
+
+  .site-header .navbar-collapse,
+  .site-header .navbar-collapse.collapse {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .site-header .qe-nav {
+    justify-content: flex-end;
+    gap: clamp(.9rem, 2.2vw, 1.6rem);
+    overflow: visible;
+  }
+
+  .site-header .qe-nav > .nav-item { position: relative; }
+  .site-header .nav-label-long { display: inline; }
+
+  .site-header .qe-nav > .nav-item > .nav-link,
+  .home-site-header .qe-nav > .nav-item > .nav-link,
+  .category-site-header .qe-nav > .nav-item > .nav-link {
+    min-height: 76px;
+    font-size: clamp(.74rem, 1.15vw, .86rem) !important;
+  }
+
+  .site-header .qe-submenu.show {
+    position: absolute;
+    top: calc(100% - 6px);
+    left: 50%;
+    display: block !important;
+    width: 230px;
+    margin: 0;
+    padding: .4rem;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 12px;
+    background: rgba(4,17,31,.96);
+    box-shadow: 0 22px 56px rgba(0,8,20,.34);
+    transform: translateX(-50%);
+  }
+
+  .site-header .qe-nav > .nav-item:last-child .qe-submenu.show {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+
+  .site-header .qe-submenu .qe-submenu-title { display: none; }
+  .site-header .qe-submenu .dropdown-item { color: #fff; }
+  .site-header .qe-submenu .dropdown-item small { color: rgba(255,255,255,.6); }
+  .site-header .qe-submenu .dropdown-item:hover,
+  .site-header .qe-submenu .dropdown-item:focus { background: rgba(255,255,255,.08); }
 }
 
 /* Modern iNES identity sizing. */
