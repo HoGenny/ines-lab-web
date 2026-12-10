@@ -1,5 +1,9 @@
 # iNES Lab Website
 
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.webp" /><img src="docs/cover-light.webp" width="100%" alt="iNES Lab Web: Django로 다시 설계한 가천대 iNES 연구실 사이트. 데스크톱 홈, 모바일 논문 목록, 연구 과제, 연구실 소식 화면" /></picture>
+</p>
+
 **가천대학교 iNES 연구실 홈페이지의 백엔드를 처음부터 다시 설계한 Django 사이트입니다.** 구성원, 연구 과제, 논문, 소식을 보여 주고, 연구실 구성원 누구나 관리자 페이지에서 내용을 고칠 수 있습니다.
 
 > 2026 · 설계·개발·운영: 신호진 (HoGenny)
