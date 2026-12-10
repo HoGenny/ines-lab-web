@@ -1,0 +1,34 @@
+services:
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DJANGO_DB_PATH: /app/data/db.sqlite3
+      DJANGO_MEDIA_ROOT: /app/media
+    volumes:
+      - ./data:/app/data      # SQLite DB (백업 대상)
+      - ./media:/app/media    # 관리자 페이지에서 올린 파일 (백업 대상)
+      - static:/app/staticfiles
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SERVER_NAME: ${SERVER_NAME}
+    volumes:
+      - ./deploy/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./deploy/nginx/admin_access.conf:/etc/nginx/admin_access.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+      - ./media:/srv/media:ro
+      - static:/srv/static:ro
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  static:

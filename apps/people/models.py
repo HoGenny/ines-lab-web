@@ -1,0 +1,124 @@
+import re
+import unicodedata
+
+from django.db import models
+from django.urls import reverse
+from django.utils.text import slugify
+
+from apps.core.models import Team
+from apps.core.validators import image_validators
+
+
+def normalize_name(name):
+    """저자 이름 비교용: 소문자, 악센트·하이픈·마침표 제거, 공백 하나로."""
+    text = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode() or name
+    text = re.sub(r"[.\-,]", " ", text.lower())
+    return " ".join(text.split())
+
+
+class Person(models.Model):
+    class Role(models.TextChoices):
+        PROFESSOR = "professor", "Professor"
+        POSTDOC = "postdoc", "Postdoctoral Researcher"
+        PHD = "phd", "Ph.D. Student"
+        MS_PHD = "ms_phd", "M.S.–Ph.D. Student"
+        MS = "ms", "M.S. Student"
+        BS_MS = "bs_ms", "B.S.–M.S. Student"
+        UNDERGRAD = "undergrad", "Undergraduate Researcher"
+        STAFF = "staff", "Staff"
+
+    class Status(models.TextChoices):
+        CURRENT = "current", "재학·재직"
+        ALUMNI = "alumni", "졸업·수료"
+
+    # 목록에서 보여 줄 순서
+    ROLE_ORDER = [r.value for r in Role]
+
+    name = models.CharField("이름(영문)", max_length=100, help_text="예: Hojin Shin")
+    name_ko = models.CharField("이름(한글)", max_length=50, blank=True)
+    slug = models.SlugField("주소용 이름", max_length=120, unique=True, blank=True)
+    role = models.CharField("과정·직위", max_length=20, choices=Role.choices, default=Role.MS)
+    status = models.CharField("상태", max_length=10, choices=Status.choices, default=Status.CURRENT)
+    team = models.CharField("팀", max_length=2, choices=Team.choices, blank=True)
+    photo = models.ImageField("사진", upload_to="people/", blank=True, validators=image_validators)
+    email = models.EmailField("이메일", blank=True)
+    show_email = models.BooleanField("이메일 공개", default=True)
+    department = models.CharField("학과", max_length=150, blank=True)
+    title = models.CharField(
+        "직함", max_length=150, blank=True, help_text="교수님 등 직함을 따로 적을 때. 예: Associate Professor"
+    )
+    interests = models.CharField("연구 관심 분야", max_length=255, blank=True, help_text="쉼표로 구분")
+    bio = models.TextField("소개", blank=True)
+    motto = models.CharField("한마디", max_length=100, blank=True)
+    start_year = models.PositiveSmallIntegerField("합류 연도", null=True, blank=True)
+    end_year = models.PositiveSmallIntegerField("졸업·퇴사 연도", null=True, blank=True)
+    current_position = models.CharField("현재 소속 (졸업생)", max_length=200, blank=True)
+    website = models.URLField("홈페이지", blank=True)
+    github = models.URLField("GitHub", blank=True)
+    scholar = models.URLField("Google Scholar", blank=True)
+    author_aliases = models.TextField(
+        "논문 저자 표기",
+        blank=True,
+        help_text="논문에 다른 이름으로 실린 경우 한 줄에 하나씩. 예: Gunoh Jung",
+    )
+    order = models.PositiveSmallIntegerField("정렬 순서", default=100, help_text="작을수록 앞")
+
+    class Meta:
+        verbose_name = "구성원"
+        verbose_name_plural = "구성원"
+        ordering = ["order", "start_year", "name"]
+
+    def __str__(self):
+        return f"{self.name_ko} ({self.name})" if self.name_ko else self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.name) or "person"
+            slug, n = base, 2
+            while Person.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug, n = f"{base}-{n}", n + 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        if self.role == self.Role.PROFESSOR:
+            return reverse("people:professor")
+        return reverse("people:list") + f"#{self.slug}"
+
+    @property
+    def interest_list(self):
+        return [s.strip() for s in self.interests.split(",") if s.strip()]
+
+    @property
+    def display_title(self):
+        return self.title or self.get_role_display()
+
+    def name_variants(self):
+        names = {normalize_name(self.name)}
+        if self.name_ko:
+            names.add(self.name_ko.replace(" ", ""))
+        names.update(normalize_name(a) for a in self.author_aliases.splitlines() if a.strip())
+        return names
+
+
+class ProfileEntry(models.Model):
+    """학력·경력·수상 등 이력 한 줄."""
+
+    class Kind(models.TextChoices):
+        EDUCATION = "education", "학력"
+        CAREER = "career", "경력"
+        HONOR = "honor", "수상·활동"
+
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="entries")
+    kind = models.CharField("구분", max_length=10, choices=Kind.choices)
+    period = models.CharField("기간", max_length=50, blank=True, help_text="예: 2015 – 2018")
+    description = models.CharField("내용", max_length=300)
+    order = models.PositiveSmallIntegerField("순서", default=0)
+
+    class Meta:
+        verbose_name = "이력"
+        verbose_name_plural = "이력"
+        ordering = ["kind", "order", "-period"]
+
+    def __str__(self):
+        return f"{self.period} {self.description}".strip()

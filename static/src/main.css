@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@source "../../templates";
+@source "../../apps";
+
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif;
+  --color-ink: #0c1424;
+  --color-muted: #5b6577;
+  --color-line: #e5e8ee;
+  --color-paper: #f6f7f9;
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dbe5ff;
+  --color-brand-500: #3b63f6;
+  --color-brand-600: #2449e0;
+  --color-brand-700: #1c39b4;
+  --color-brand-900: #0f1d5c;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  body { @apply bg-white text-ink; word-break: keep-all; }
+  :target { scroll-margin-top: 6rem; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand-600; }
+  .section-title { @apply text-3xl font-bold tracking-tight sm:text-4xl; }
+  .chip { @apply inline-flex items-center rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-muted; }
+  .chip-brand { @apply inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700; }
+  .tab { @apply rounded-full px-4 py-2 text-sm font-medium text-muted transition hover:bg-paper hover:text-ink; }
+  .tab[aria-current="page"] { @apply bg-ink text-white hover:bg-ink hover:text-white; }
+  .link-arrow { @apply inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700; }
+  .prose-body { @apply text-[15px] leading-7 text-ink/85; }
+  .prose-body p + p { @apply mt-4; }
+  .prose-body a { @apply text-brand-600 underline underline-offset-2; }
+  .placeholder-art {
+    background:
+      radial-gradient(circle at 20% 20%, color-mix(in oklab, var(--color-brand-500) 35%, transparent) 0, transparent 45%),
+      radial-gradient(circle at 80% 70%, color-mix(in oklab, #14b8a6 30%, transparent) 0, transparent 50%),
+      linear-gradient(135deg, var(--color-brand-900), #0b2a4a);
+  }
+}

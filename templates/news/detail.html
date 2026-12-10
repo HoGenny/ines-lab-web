@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block description %}{{ post.summary|default:post.title }}{% endblock %}
+{% block content %}
+<article>
+  <header class="container-page max-w-3xl! pt-12 sm:pt-16">
+    <a href="{% url 'news:list' %}" class="text-sm font-medium text-muted hover:text-ink">← News</a>
+    <div class="mt-6 flex items-center gap-2 text-sm text-muted">
+      <a href="{% url 'news:list' %}?kind={{ post.kind }}" class="chip-brand">{{ post.get_kind_display }}</a>
+      <time datetime="{{ post.date|date:'Y-m-d' }}">{{ post.date|date:"Y년 n월 j일" }}</time>
+    </div>
+    <h1 class="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{{ post.title }}</h1>
+    {% if post.summary %}<p class="mt-4 text-[17px] leading-8 text-muted">{{ post.summary }}</p>{% endif %}
+  </header>
+  {% if post.cover %}<div class="container-page mt-10 max-w-4xl!"><img src="{{ post.cover.url }}" alt="" class="w-full rounded-2xl"></div>{% endif %}
+  <div class="container-page mt-10 max-w-3xl!">
+    {% if post.body %}<div class="prose-body text-[16px] leading-8">{{ post.body|urlize|linebreaks }}</div>{% endif %}
+    {% if post.images.all %}
+    <div class="mt-10 grid gap-4 sm:grid-cols-2">
+      {% for img in post.images.all %}
+      <figure class="{% if forloop.first and post.images.all|length|divisibleby:2 is False %}sm:col-span-2{% endif %}">
+        <a href="{{ img.image.url }}"><img src="{{ img.image.url }}" alt="{{ img.caption }}" loading="lazy" class="w-full rounded-xl object-cover"></a>
+        {% if img.caption %}<figcaption class="mt-2 text-sm text-muted">{{ img.caption }}</figcaption>{% endif %}
+      </figure>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if post.people.all or post.link or post.attachments.all %}
+    <div class="mt-12 space-y-5 rounded-2xl bg-paper p-6 text-sm">
+      {% if post.people.all %}<div><p class="text-muted">People</p><ul class="mt-2 flex flex-wrap gap-1.5">{% for p in post.people.all %}<li><a href="{{ p.get_absolute_url }}" class="chip hover:border-ink hover:text-ink">{{ p.name }}</a></li>{% endfor %}</ul></div>{% endif %}
+      {% if post.attachments.all %}<div><p class="text-muted">Attachments</p><ul class="mt-2 space-y-1.5">{% for f in post.attachments.all %}<li><a href="{{ f.file.url }}" class="link-arrow">↓ {{ f.display_name }}</a></li>{% endfor %}</ul></div>{% endif %}
+      {% if post.link %}<a href="{{ post.link }}" rel="noopener" class="link-arrow">Related link →</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</article>
+{% if others %}
+<section class="container-page mt-20 border-t border-line pt-14">
+  <h2 class="text-xl font-bold">More news</h2>
+  <div class="mt-8 grid gap-8 sm:grid-cols-3">{% for post in others %}{% include "partials/post_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

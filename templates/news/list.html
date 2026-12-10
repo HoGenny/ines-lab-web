@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}News{% endblock %}
+{% block content %}
+{% include "partials/page_header.html" with eyebrow="News" title="News" lead="연구실 공지, 수상 소식, 학회와 행사 이야기를 전합니다." %}
+<div class="container-page py-12">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <nav class="flex flex-wrap gap-1 rounded-full bg-paper p-1" aria-label="소식 구분">
+      <a class="tab py-1.5" href="{% url 'news:list' %}" {% if not kind %}aria-current="page"{% endif %}>All</a>
+      {% for value, label in kinds %}<a class="tab py-1.5" href="?kind={{ value }}" {% if kind == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    <a href="{% url 'gallery' %}" class="link-arrow">Gallery →</a>
+  </div>
+  {% if page.object_list %}
+  <div class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{% for post in page.object_list %}{% include "partials/post_card.html" %}{% endfor %}</div>
+  {% include "partials/pagination.html" %}
+  {% else %}<div class="mt-10">{% include "partials/empty.html" %}</div>{% endif %}
+</div>
+{% endblock %}

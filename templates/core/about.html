@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+{% include "partials/page_header.html" with eyebrow="About" title=lab.full_name lead=lab.tagline %}
+<section class="container-page grid gap-12 py-16 lg:grid-cols-[1fr_320px]">
+  <div class="prose-body text-[16px] leading-8">{{ lab.intro|default:"연구실 소개를 관리자 페이지의 ‘연구실 정보’에서 입력하세요."|linebreaks }}</div>
+  <aside class="h-fit rounded-2xl border border-line p-6">
+    <p class="text-sm font-semibold">At a glance</p>
+    <dl class="mt-4 space-y-3 text-sm">
+      <div><dt class="text-muted">Affiliation</dt><dd class="font-medium">{{ lab.university }}</dd></div>
+      <div><dt class="text-muted">Research teams</dt><dd class="font-medium">Hardware · AI</dd></div>
+      <div><dt class="text-muted">Director</dt><dd><a class="font-medium hover:text-brand-600" href="{% url 'people:professor' %}">Professor →</a></dd></div>
+    </dl>
+  </aside>
+</section>
+
+{% if areas %}
+<section class="border-y border-line bg-paper">
+  <div class="container-page py-16">
+    <p class="eyebrow">Research areas</p>
+    <div class="mt-8 grid gap-4 md:grid-cols-2">
+      {% for area in areas %}
+      <a href="{{ area.get_absolute_url }}" class="rounded-2xl bg-white p-6 transition hover:shadow-md">
+        <p class="text-xs font-semibold text-brand-600">{{ area.get_team_display }}</p>
+        <h3 class="mt-1.5 text-lg font-bold">{{ area.title }}</h3>
+        <p class="mt-2 text-sm leading-6 text-muted">{{ area.summary }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section id="contact" class="container-page grid gap-10 py-16 md:grid-cols-2">
+  <div>
+    <p class="eyebrow">Contact</p>
+    <h2 class="section-title mt-3">Visit us</h2>
+    <dl class="mt-8 space-y-5 text-[15px]">
+      {% if lab.address %}<div><dt class="text-sm text-muted">Address</dt><dd class="mt-1 font-medium leading-7">{{ lab.address }}{% if lab.room %}<br>{{ lab.room }}{% endif %}</dd></div>{% endif %}
+      {% if lab.email %}<div><dt class="text-sm text-muted">Email</dt><dd class="mt-1 font-medium"><a class="hover:text-brand-600" href="mailto:{{ lab.email }}">{{ lab.email }}</a></dd></div>{% endif %}
+      {% if lab.phone %}<div><dt class="text-sm text-muted">Phone</dt><dd class="mt-1 font-medium">{{ lab.phone }}</dd></div>{% endif %}
+    </dl>
+    {% if lab.map_url %}<a href="{{ lab.map_url }}" rel="noopener" class="mt-8 inline-flex rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-ink/85">Open in map</a>{% endif %}
+  </div>
+  <div class="rounded-2xl bg-paper p-8">
+    <p class="text-sm font-semibold">Prospective students</p>
+    <p class="prose-body mt-3">{{ lab.recruiting|default:"We are looking for motivated graduate and undergraduate researchers. Feel free to reach out by email with your CV."|linebreaksbr }}</p>
+  </div>
+</section>
+{% endblock %}

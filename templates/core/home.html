@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ lab.name }}{% endblock %}
+{% block content %}
+<section class="relative overflow-hidden bg-ink text-white">
+  {% if lab.hero_image %}<img src="{{ lab.hero_image.url }}" alt="" class="absolute inset-0 size-full object-cover opacity-35">{% else %}<div class="placeholder-art absolute inset-0 opacity-90"></div>{% endif %}
+  <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent"></div>
+  <div class="container-page relative pb-16 pt-24 sm:pb-20 sm:pt-36">
+    <p class="eyebrow text-brand-100!">{{ lab.university }}</p>
+    <h1 class="mt-4 max-w-3xl text-4xl font-bold leading-[1.15] tracking-tight sm:text-6xl">{{ lab.full_name }}</h1>
+    {% if lab.tagline %}<p class="mt-6 max-w-2xl text-lg leading-8 text-white/80">{{ lab.tagline }}</p>{% endif %}
+    <div class="mt-9 flex flex-wrap gap-3">
+      <a href="{% url 'research:index' %}" class="rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-brand-50">Explore research</a>
+      <a href="{% url 'people:list' %}" class="rounded-full border border-white/30 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">Meet the team</a>
+    </div>
+    <dl class="mt-16 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/15 bg-white/15 sm:grid-cols-4">
+      <div class="bg-ink/70 px-5 py-4 backdrop-blur"><dt class="text-xs text-white/60">Members</dt><dd class="mt-1 text-2xl font-bold">{{ stats.members }}</dd></div>
+      <div class="bg-ink/70 px-5 py-4 backdrop-blur"><dt class="text-xs text-white/60">Ongoing projects</dt><dd class="mt-1 text-2xl font-bold">{{ stats.projects }}</dd></div>
+      <div class="bg-ink/70 px-5 py-4 backdrop-blur"><dt class="text-xs text-white/60">Publications</dt><dd class="mt-1 text-2xl font-bold">{{ stats.publications }}</dd></div>
+      <div class="bg-ink/70 px-5 py-4 backdrop-blur"><dt class="text-xs text-white/60">Alumni</dt><dd class="mt-1 text-2xl font-bold">{{ stats.alumni }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="container-page pt-24">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div><p class="eyebrow">Research</p><h2 class="section-title mt-3">What we work on</h2></div>
+    <a href="{% url 'research:index' %}" class="link-arrow">All research →</a>
+  </div>
+  {% if areas %}
+  <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% for area in areas %}
+    <a href="{{ area.get_absolute_url }}" class="group relative flex min-h-56 flex-col justify-end overflow-hidden rounded-2xl bg-ink p-6 text-white">
+      {% if area.image %}<img src="{{ area.image.url }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover opacity-60 transition duration-500 group-hover:scale-105 group-hover:opacity-50">{% else %}<div class="placeholder-art absolute inset-0"></div>{% endif %}
+      <div class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent"></div>
+      <div class="relative">
+        <p class="text-xs font-semibold uppercase tracking-[.16em] text-white/60">{{ area.get_team_display }}</p>
+        <h3 class="mt-2 text-xl font-bold leading-snug">{{ area.title }}</h3>
+        <p class="mt-2 line-clamp-2 text-sm leading-6 text-white/75">{{ area.summary }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}<div class="mt-10">{% include "partials/empty.html" %}</div>{% endif %}
+</section>
+
+{% if projects %}
+<section class="container-page pt-24">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div><p class="eyebrow">Projects</p><h2 class="section-title mt-3">Ongoing projects</h2></div>
+    <a href="{% url 'research:index' %}?status=ongoing" class="link-arrow">All projects →</a>
+  </div>
+  <div class="mt-10 grid gap-5 md:grid-cols-3">{% for project in projects %}{% include "partials/project_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="container-page grid gap-16 pt-24 lg:grid-cols-[1.25fr_1fr]">
+  <div>
+    <div class="flex items-end justify-between gap-4">
+      <div><p class="eyebrow">News</p><h2 class="section-title mt-3">Latest news</h2></div>
+      <a href="{% url 'news:list' %}" class="link-arrow">All news →</a>
+    </div>
+    {% if posts %}
+    <div class="mt-10 grid gap-8 sm:grid-cols-2">{% for post in posts|slice:":2" %}{% include "partials/post_card.html" %}{% endfor %}</div>
+    {% else %}<div class="mt-10">{% include "partials/empty.html" %}</div>{% endif %}
+  </div>
+  <div>
+    <div class="flex items-end justify-between gap-4">
+      <div><p class="eyebrow">Publications</p><h2 class="section-title mt-3">Recent papers</h2></div>
+      <a href="{% url 'publications:list' %}" class="link-arrow">All →</a>
+    </div>
+    {% if publications %}
+    <ul class="mt-8 divide-y divide-line border-y border-line">
+      {% for pub in publications %}
+      <li class="py-4">
+        <p class="text-xs text-muted"><span class="font-semibold text-brand-600">{{ pub.get_kind_display }}</span> · {{ pub.published|date:"Y" }}</p>
+        <h3 class="mt-1 text-[15px] font-semibold leading-snug">{% if pub.link %}<a href="{{ pub.link }}" class="hover:text-brand-600" rel="noopener">{{ pub.title }}</a>{% else %}{{ pub.title }}{% endif %}</h3>
+        <p class="mt-1 truncate text-sm italic text-muted">{{ pub.venue }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="mt-8">{% include "partials/empty.html" %}</div>{% endif %}
+  </div>
+</section>
+
+<section class="container-page pt-24">
+  <div class="relative overflow-hidden rounded-3xl bg-brand-600 px-8 py-12 text-white sm:px-12 sm:py-14">
+    <div class="absolute -right-24 -top-24 size-72 rounded-full bg-white/10"></div>
+    <div class="relative grid items-center gap-8 md:grid-cols-[1fr_auto]">
+      <div>
+        <h2 class="text-2xl font-bold sm:text-3xl">Join iNES Lab</h2>
+        <p class="mt-3 max-w-2xl leading-7 text-white/80">{{ lab.recruiting|default:"We are looking for motivated graduate and undergraduate researchers. Feel free to reach out." }}</p>
+      </div>
+      <a href="{% url 'about' %}#contact" class="justify-self-start rounded-full bg-white px-5 py-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">Contact us</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+<article class="group">
+  <a href="{{ post.get_absolute_url }}" class="block">
+    <div class="aspect-[16/10] overflow-hidden rounded-2xl bg-paper">
+      {% with thumb=post.thumbnail %}{% if thumb %}<img src="{{ thumb.url }}" alt="" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-[1.03]">{% else %}<div class="placeholder-art grid size-full place-items-center"><span class="text-sm font-semibold uppercase tracking-[.2em] text-white/70">{{ post.get_kind_display }}</span></div>{% endif %}{% endwith %}
+    </div>
+    <div class="mt-4 flex items-center gap-2 text-xs text-muted">
+      <span class="chip-brand">{{ post.get_kind_display }}</span>
+      <time datetime="{{ post.date|date:'Y-m-d' }}">{{ post.date|date:"Y.m.d" }}</time>
+      {% if post.pinned %}<span class="font-semibold text-brand-600">· Pinned</span>{% endif %}
+    </div>
+    <h3 class="mt-2 text-lg font-bold leading-snug group-hover:text-brand-600">{{ post.title }}</h3>
+    {% if post.summary %}<p class="mt-1.5 line-clamp-2 text-sm leading-6 text-muted">{{ post.summary }}</p>{% endif %}
+  </a>
+</article>

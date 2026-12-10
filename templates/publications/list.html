@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Publications{% endblock %}
+{% block content %}
+{% include "partials/page_header.html" with eyebrow="Publications" title="Publications" lead="학술지 논문, 학회 발표, 특허를 연도순으로 정리했습니다. 굵게 표시된 이름은 연구실 구성원입니다." %}
+
+<div class="container-page py-12">
+  <form method="get" class="flex flex-wrap items-center gap-3" role="search">
+    <div class="flex flex-wrap gap-1 rounded-full bg-paper p-1">
+      <a class="tab py-1.5" href="?{% if year %}year={{ year }}{% endif %}" {% if not kind %}aria-current="page"{% endif %}>All</a>
+      {% for value, label, count in kinds %}<a class="tab py-1.5" href="?kind={{ value }}{% if year %}&year={{ year }}{% endif %}" {% if kind == value %}aria-current="page"{% endif %}>{{ label }} <span class="opacity-60">{{ count }}</span></a>{% endfor %}
+    </div>
+    {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+    <label class="sr-only" for="year">연도</label>
+    <select id="year" name="year" onchange="this.form.submit()" class="rounded-full border border-line bg-white px-4 py-2 text-sm">
+      <option value="">All years</option>
+      {% for y in years %}<option value="{{ y }}" {% if year == y|stringformat:"d" %}selected{% endif %}>{{ y }}</option>{% endfor %}
+    </select>
+    <label class="sr-only" for="q">검색</label>
+    <input id="q" type="search" name="q" value="{{ query }}" placeholder="Search title, author, venue" class="min-w-0 flex-1 rounded-full border border-line px-4 py-2 text-sm sm:max-w-xs">
+  </form>
+
+  <p class="mt-6 text-sm text-muted">{{ total }} result{{ total|pluralize }}</p>
+  {% for group in by_year %}
+  <section class="mt-8">
+    <h2 class="sticky top-16 z-10 border-b border-line bg-white/95 py-3 text-2xl font-bold backdrop-blur">{{ group.year }}</h2>
+    <ul class="divide-y divide-line">{% for pub in group.items %}{% include "partials/publication_item.html" %}{% endfor %}</ul>
+  </section>
+  {% empty %}
+  <div class="mt-8">{% include "partials/empty.html" with message="조건에 맞는 논문이 없습니다." %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

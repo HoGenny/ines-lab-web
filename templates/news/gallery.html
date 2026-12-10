@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Gallery{% endblock %}
+{% block content %}
+{% include "partials/page_header.html" with eyebrow="News" title="Gallery" lead="학회, 방문, 연구실 행사에서 남긴 사진입니다." %}
+<div class="container-page py-12">
+  {% if page.object_list %}
+  <div class="columns-2 gap-4 md:columns-3 lg:columns-4">
+    {% for img in page.object_list %}
+    <a href="{{ img.post.get_absolute_url }}" class="group relative mb-4 block break-inside-avoid overflow-hidden rounded-xl">
+      <img src="{{ img.image.url }}" alt="{{ img.caption|default:img.post.title }}" loading="lazy" class="w-full transition duration-500 group-hover:scale-[1.03]">
+      <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent p-3 pt-10 text-xs font-medium text-white opacity-0 transition group-hover:opacity-100">{{ img.post.title }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+  {% else %}{% include "partials/empty.html" with message="아직 사진이 없습니다. 소식에 사진을 올리면 여기에 모입니다." %}{% endif %}
+</div>
+{% endblock %}
