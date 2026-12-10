@@ -82,3 +82,18 @@ docker compose exec web python manage.py createsuperuser
 ```
 
 DB는 `./data`, 업로드 파일은 `./media`에 남으므로 이 두 폴더를 백업하면 됩니다.
+
+## 예전 사이트 내용 옮기기
+
+예전 사이트(2023 ~ 2026)의 DB와 파일을 그대로 가져옵니다. 예전 DB는 읽기만 합니다.
+
+```bash
+python manage.py import_legacy --db /path/to/old/db.sqlite3 --files /path/to/old/labweb --dry-run   # 먼저 확인
+python manage.py import_legacy --db /path/to/old/db.sqlite3 --files /path/to/old/labweb
+```
+
+- `--files`는 예전 `labweb` 폴더입니다. 그 안의 `upload/`, `static/`에서 사진과 PDF를 찾아 `media/`로 복사합니다.
+- 구성원·교수님 정보와 이력, 지원 기관·과제·과제 사진, 논문(저자 별칭 포함), 공지(이미지·첨부 파일), 수상, 활동 사진을 옮깁니다.
+- 과제와 공지는 예전 번호를 그대로 써서 `/projects/3/`, `/notices/2/` 같은 주소가 이어집니다.
+- 내용이 이미 있으면 멈춥니다. 지우고 다시 옮길 때는 `--reset`을 붙입니다.
+- Docker에서는 예전 DB와 폴더를 컨테이너에 보이게 한 뒤 `docker compose exec web python manage.py import_legacy ...`로 실행합니다.

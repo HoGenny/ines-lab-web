@@ -10,10 +10,9 @@ from apps.core.validators import image_validators
 
 
 def normalize_name(name):
-    """저자 이름 비교용: 소문자, 악센트·하이픈·마침표 제거, 공백 하나로."""
-    text = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode() or name
-    text = re.sub(r"[.\-,]", " ", text.lower())
-    return " ".join(text.split())
+    """저자 이름 비교용: 영문 소문자·숫자·한글만 남긴다. (Ho-Seong Kang == hoseong kang)"""
+    text = unicodedata.normalize("NFKC", name).casefold()
+    return re.sub(r"[^0-9a-z가-힣]+", "", text)
 
 
 class Person(models.Model):
@@ -94,7 +93,7 @@ class Person(models.Model):
 
     @property
     def team_label(self):
-        return {"hw": "Hardware Team", "ai": "AI Team"}.get(self.team, "")
+        return {"hw": "HW Team", "ai": "AI Team"}.get(self.team, "")
 
     @property
     def public_email(self):
@@ -109,10 +108,8 @@ class Person(models.Model):
         return self.title or self.get_role_display()
 
     def name_variants(self):
-        names = {normalize_name(self.name)}
-        if self.name_ko:
-            names.add(self.name_ko.replace(" ", ""))
-        names.update(normalize_name(a) for a in self.author_aliases.splitlines() if a.strip())
+        names = {normalize_name(n) for n in [self.name, self.name_ko, *self.author_aliases.splitlines()]}
+        names.discard("")
         return names
 
 
@@ -137,3 +134,12 @@ class ProfileEntry(models.Model):
 
     def __str__(self):
         return f"{self.period} {self.description}".strip()
+
+    # 교수님 이력처럼 '기관 / 직위' 두 줄로 적으면 첫 줄을 굵게 보여 준다.
+    @property
+    def headline(self):
+        return self.description.split(" / ", 1)[0]
+
+    @property
+    def detail(self):
+        return self.description.split(" / ", 1)[1] if " / " in self.description else ""

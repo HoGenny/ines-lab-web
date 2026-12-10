@@ -52,7 +52,7 @@ class Post(models.Model):
 
     @property
     def team_label(self):
-        return self.get_team_display() if self.team else "iNES Lab"
+        return {"hw": "Hardware Team", "ai": "AI Team"}.get(self.team, "iNES Lab")
 
     @property
     def thumbnail(self):

@@ -9,7 +9,8 @@ def published(kind):
 
 
 def notice_list(request):
-    page = Paginator(published(Post.Kind.NOTICE).select_related("author"), 10).get_page(request.GET.get("page"))
+    notices = published(Post.Kind.NOTICE).select_related("author").order_by("-pinned", "-date", "-id")
+    page = Paginator(notices, 5).get_page(request.GET.get("page"))
     start = max(page.number - 2, 1)
     end = min(start + 4, page.paginator.num_pages)
     return render(request, "news/notice_list.html", {
@@ -25,13 +26,10 @@ def notice_detail(request, pk):
     notice = get_object_or_404(
         notices.select_related("author").prefetch_related("images", "attachments"), pk=pk
     )
-    # 목록은 최신순이므로 '이전 글'은 더 오래된 글
-    older = notices.filter(date__lt=notice.date) | notices.filter(date=notice.date, pk__lt=notice.pk)
-    newer = notices.filter(date__gt=notice.date) | notices.filter(date=notice.date, pk__gt=notice.pk)
     return render(request, "news/notice_detail.html", {
         "notice": notice,
-        "prev_notice": older.order_by("-date", "-pk").first(),
-        "next_notice": newer.order_by("date", "pk").first(),
+        "prev_notice": notices.filter(pk__lt=notice.pk).order_by("-pk").first(),
+        "next_notice": notices.filter(pk__gt=notice.pk).order_by("pk").first(),
     })
 
 

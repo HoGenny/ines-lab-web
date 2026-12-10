@@ -27,7 +27,7 @@
               </div>
 
               <div class="professor-primary">
-                <h3><span aria-hidden="true">›</span>{{ advisor.name_ko|default:advisor.name }}{% if advisor.title %} <small>{{ advisor.title }}</small>{% endif %}</h3>
+                <h3><span aria-hidden="true">›</span>{{ advisor.display_name }}{% if advisor.title %} <small>{{ advisor.title }}</small>{% endif %}</h3>
                 <div class="professor-affiliation">
                   <p>{% if advisor.team_label %}{{ advisor.team_label }} {% endif %}지도교수</p>
                   {% if advisor.department %}<p>{{ advisor.department }}</p>{% endif %}
@@ -72,7 +72,7 @@
                   {% for entry in advisor.entries.all %}
                   <li>
                     <span class="professor-history-date">{{ entry.period }}</span>
-                    <span class="professor-history-content">{{ entry.description }}</span>
+                    <span class="professor-history-content">{% if entry.detail %}<strong>{{ entry.headline }}</strong>{{ entry.detail }}{% else %}{{ entry.description }}{% endif %}</span>
                   </li>
                   {% endfor %}
                 </ul>
@@ -122,10 +122,10 @@
               </div>
 
               <div class="professor-primary">
-                <h3><span aria-hidden="true">›</span>{{ co_advisor.display_name }} <small>{{ co_advisor.title|default:"Co-Advisor" }}</small></h3>
+                <h3><span aria-hidden="true">›</span>{{ co_advisor.display_name }} <small>{% if co_advisor.title %}{{ co_advisor.title }}{% else %}{{ co_advisor.team_label }} Co-Advisor{% endif %}</small></h3>
                 <div class="professor-affiliation">
                   {% if co_advisor.department %}<p>{{ co_advisor.department }}</p>{% endif %}
-                  <p>{% if co_advisor.team_label %}{{ co_advisor.team_label }} {% endif %}Co-Advisor</p>
+                  <p>{% if co_advisor.title %}{{ co_advisor.title }}{% else %}{{ co_advisor.team_label }} Co-Advisor{% endif %}</p>
                 </div>
 
                 <address class="professor-contact">

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block content %}
 <div class="page-shell category-page publication-category-page">
@@ -24,8 +25,7 @@
                   <h3 class="card-title">{{ pub.title }}</h3>
                   {% if pub.authors %}<p class="card-text">{{ pub.authors|linebreaksbr }}</p>{% endif %}
                   <ul class="meta-list">
-                    <li><strong>Date:</strong> {{ pub.published|date:"F Y" }}</li>
-                    {% if pub.details %}<li>{{ pub.details }}</li>{% endif %}
+                    <li><strong>Date:</strong> {% language "en" %}{{ pub.published|date:"F Y" }}{% endlanguage %}</li>
                   </ul>
                 </div>
                 <div class="chip-row publication-links">

@@ -3,14 +3,17 @@
 from apps.publications.models import Publication
 
 
-def attach_recent_publications(people, limit=5):
+def attach_recent_publications(people, limit=5, team=None):
     people = list(people)
     if not people:
         return people
     for person in people:
         person.recent_papers = []
         person.recent_presentations = []
-    for pub in Publication.objects.order_by("-published"):
+    publications = Publication.objects.order_by("-published", "-id")
+    if team:
+        publications = publications.filter(team=team)
+    for pub in publications:
         seen = set()
         for author in pub.author_list(people):
             person = author["person"]

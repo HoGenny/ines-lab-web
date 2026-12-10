@@ -35,16 +35,19 @@ def members(request):
     if section == "professor":
         advisors = people.filter(role=Person.Role.PROFESSOR, status=Person.Status.CURRENT).order_by("order")
         co_advisors = people.filter(role=Person.Role.CO_ADVISOR, status=Person.Status.CURRENT).order_by("order")
-        advisors = attach_recent_publications(advisors)
-        co_advisors = attach_recent_publications(co_advisors)
+        pub_team = None if team == "all" else team
+        advisors = attach_recent_publications(advisors, team=pub_team)
+        co_advisors = attach_recent_publications(co_advisors, team=pub_team)
         projects = Project.objects.all()
         if team != "all":
             projects = projects.filter(team=team)
-        context.update({"advisors": advisors, "co_advisors": co_advisors, "recent_projects": projects[:5]})
+        context.update({"advisors": advisors, "co_advisors": co_advisors, "recent_projects": projects.order_by("-start_date", "-id")[:5]})
     elif section == "students":
         current = people.filter(status=Person.Status.CURRENT).exclude(role__in=ADVISOR_ROLES)
-        context["current_members"] = attach_recent_publications(current.order_by("role_rank", "order", "start_year", "name"))
+        context["current_members"] = attach_recent_publications(
+            current.order_by("role_rank", "order", "name"), limit=3, team=None if team == "all" else team)
     else:
-        alumni = people.filter(status=Person.Status.ALUMNI).order_by("-end_year", "role_rank", "name")
-        context["alumni_members"] = attach_recent_publications(alumni)
+        alumni = people.filter(status=Person.Status.ALUMNI).order_by("role_rank", "order", "name")
+        context["alumni_members"] = attach_recent_publications(
+            alumni, limit=3, team=None if team == "all" else team)
     return render(request, "people/members.html", context)

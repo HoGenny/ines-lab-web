@@ -88,11 +88,11 @@ class SeededSiteTests(TestCase):
         self.assertEqual(self.client.get(f"/notices/{award.pk}/").status_code, 404)
         self.assertContains(self.client.get("/awards/"), award.title)
 
-    def test_notice_neighbors(self):
-        notices = list(Post.objects.filter(kind=Post.Kind.NOTICE).order_by("-date"))
-        newest, older = notices[0], notices[1]
-        response = self.client.get(f"/notices/{newest.pk}/")
-        self.assertEqual(response.context["prev_notice"], older)
+    def test_notice_neighbors_follow_numbers(self):
+        # 예전 사이트처럼 글 번호 순으로 이전·다음 글을 고른다.
+        first, last = Post.objects.filter(kind=Post.Kind.NOTICE).order_by("pk")[:2]
+        response = self.client.get(f"/notices/{last.pk}/")
+        self.assertEqual(response.context["prev_notice"], first)
         self.assertIsNone(response.context["next_notice"])
 
 
@@ -104,10 +104,10 @@ class AuthorMatchingTests(TestCase):
         matched = [a["person"].name if a["person"] else None for a in pub.author_list()]
         self.assertEqual(matched, ["Guno Jung", None, "Jungbeom Ko", None])
 
-    def test_hyphen_and_case_insensitive(self):
+    def test_spacing_hyphen_and_case_are_ignored(self):
         Person.objects.create(name="Ho-Seong Kang")
-        pub = Publication(authors="hoseong kang, HO SEONG KANG", published=date(2026, 1, 1))
-        self.assertEqual([a["person"] is not None for a in pub.author_list()], [False, True])
+        pub = Publication(authors="hoseong kang, HO SEONG KANG and Jane Doe", published=date(2026, 1, 1))
+        self.assertEqual([a["person"] is not None for a in pub.author_list()], [True, True, False])
 
 
 class ProjectTests(TestCase):

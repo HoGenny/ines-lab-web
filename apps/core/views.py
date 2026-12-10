@@ -1,5 +1,7 @@
+from django.db.models import Case, F, IntegerField, Q, When
 from django.http import HttpResponse
 from django.shortcuts import render
+from django.utils import timezone
 
 from apps.news.models import Post
 from apps.publications.models import Publication
@@ -8,8 +10,11 @@ from apps.research.models import Project
 
 def home(request):
     projects = Project.objects.select_related("agency")
-    ongoing = list(projects.ongoing()[:3])
-    latest_projects = ongoing + list(projects.exclude(pk__in=[p.pk for p in ongoing])[: 3 - len(ongoing)])
+    today = timezone.localdate()
+    latest_projects = projects.annotate(
+        ongoing=Case(When(Q(end_date__isnull=True) | Q(end_date__gte=today), then=1), default=0,
+                     output_field=IntegerField())
+    ).order_by("-ongoing", F("end_date").desc(nulls_last=True), "-id")[:5]
     notices = Post.objects.filter(published=True, kind=Post.Kind.NOTICE)
     context = {
         "counts": {
@@ -18,8 +23,8 @@ def home(request):
             "notices": notices.count(),
         },
         "latest_projects": latest_projects,
-        "latest_publications": Publication.objects.all()[:4],
-        "latest_notices": notices[:4],
+        "latest_publications": Publication.objects.all()[:3],
+        "latest_notices": notices.order_by("-date", "-id")[:6],
     }
     return render(request, "core/home.html", context)
 

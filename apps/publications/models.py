@@ -1,3 +1,5 @@
+import re
+
 from django.db import models
 
 from apps.core.models import Team
@@ -38,7 +40,7 @@ class Publication(models.Model):
     class Meta:
         verbose_name = "논문·특허"
         verbose_name_plural = "논문·특허"
-        ordering = ["-published", "title"]
+        ordering = ["-published", "-id"]
 
     def __str__(self):
         return self.title
@@ -76,10 +78,8 @@ class Publication(models.Model):
             for variant in person.name_variants():
                 lookup.setdefault(variant, person)
         result = []
-        for raw in self.authors.replace(";", ",").split(","):
+        for raw in re.split(r"\s*(?:,|;|&|\band\b)\s*", self.authors, flags=re.IGNORECASE):
             name = raw.strip()
-            if not name:
-                continue
-            key = normalize_name(name.rstrip("*†"))
-            result.append({"name": name, "person": lookup.get(key) or lookup.get(key.replace(" ", ""))})
+            if name:
+                result.append({"name": name, "person": lookup.get(normalize_name(name))})
         return result
