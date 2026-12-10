@@ -3661,19 +3661,18 @@ h2,
   .site-header:not(.home-site-header) .brand-logo { width: 88px; }
 }
 
-/* Keep the primary navigation visible on compact screens. */
+/* Compact screens: one row of scrollable text tabs under the logo (no hamburger). */
 @media (max-width: 1199.98px) {
   .site-header .ines-menu-toggle { display: none !important; }
 
   .site-header .navbar {
     flex-wrap: wrap;
-    align-content: flex-start;
-    padding: .35rem 0 .45rem;
+    padding: .25rem 0 0;
   }
 
   .site-header .navbar-brand {
     display: flex;
-    min-height: 58px;
+    min-height: 54px;
     align-items: center;
   }
 
@@ -3684,6 +3683,7 @@ h2,
     display: block !important;
     flex: 0 0 100%;
     width: 100%;
+    height: auto !important;
     max-height: none;
     padding: 0;
     overflow: visible;
@@ -3698,22 +3698,33 @@ h2,
   .site-header .qe-nav {
     display: flex;
     flex-flow: row nowrap;
-    justify-content: flex-start;
-    gap: .15rem;
+    gap: 1.4rem;
     width: 100%;
     margin: 0 !important;
-    padding: 0 0 .1rem;
+    padding: 0 2rem 0 0;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    /* 오른쪽 끝을 흐리게 해서 옆으로 더 있다는 걸 보여 준다 */
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  .site-header .qe-nav.is-scrolled {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  .site-header .qe-nav.is-end {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem);
+    mask-image: linear-gradient(90deg, transparent, #000 2.5rem);
   }
 
   .site-header .qe-nav::-webkit-scrollbar { display: none; }
+
   .site-header .qe-nav > .nav-item {
-    display: flex;
     flex: 0 0 auto;
-    align-items: stretch;
     border: 0;
     border-radius: 0;
   }
@@ -3721,103 +3732,47 @@ h2,
   .site-header .qe-nav > .nav-item > .nav-link,
   .home-site-header .qe-nav > .nav-item > .nav-link,
   .category-site-header .qe-nav > .nav-item > .nav-link {
-    min-height: 42px;
-    padding: 0 .78rem !important;
-    border-radius: 8px;
-    font-size: .82rem !important;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 !important;
+    border-radius: 0;
+    background: none !important;
+    box-shadow: none !important;
+    color: rgba(255,255,255,.66) !important;
+    font-size: .88rem !important;
+    font-weight: 500 !important;
+    letter-spacing: .01em;
     white-space: nowrap;
   }
 
-  .site-header .qe-nav > .nav-item > .nav-link.is-active {
-    box-shadow: inset 0 -2px 0 #72b7ff;
-  }
+  .site-header .qe-nav > .nav-item > .nav-link::before { display: none; }
 
-  .site-header .qe-nav .dropdown-toggle::after {
-    position: static;
-    flex: 0 0 auto;
-    margin: -.2rem 0 0 .55rem;
-  }
-
-  .site-header .qe-submenu,
-  .site-header .qe-submenu-wide,
-  .site-header .qe-submenu-news {
-    position: fixed;
-    top: 112px;
-    right: 1rem;
-    left: 1rem;
-    z-index: 1060;
+  .site-header .qe-nav > .nav-item > .nav-link::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
     width: auto;
-    max-width: 430px;
-    max-height: calc(100vh - 128px);
-    max-height: calc(100dvh - 128px);
-    margin: 0 auto;
-    padding: .55rem;
-    overflow-y: auto;
-    border: 1px solid rgba(255,255,255,.14);
-    border-radius: 14px;
-    background: rgba(4,17,31,.96);
-    box-shadow: 0 22px 56px rgba(0,8,20,.36);
-    transform: none;
-    -webkit-backdrop-filter: blur(22px) saturate(130%);
-    backdrop-filter: blur(22px) saturate(130%);
-  }
-}
-
-@media (min-width: 900px) and (max-width: 1199.98px) {
-  .site-header .navbar {
-    flex-wrap: nowrap;
-    min-height: 78px !important;
-    padding: 0;
+    height: 2px;
+    margin: 0;
+    border: 0;
+    background: #fff;
+    transform: scaleX(0);
+    transition: transform .2s ease;
   }
 
-  .site-header .navbar-brand { min-height: 78px; }
-  .site-header .navbar-collapse,
-  .site-header .navbar-collapse.collapse {
-    flex: 1 1 auto;
-    width: auto;
-  }
+  .site-header .qe-nav > .nav-item > .nav-link:hover,
+  .site-header .qe-nav > .nav-item > .nav-link:focus,
+  .site-header .qe-nav > .nav-item > .nav-link.is-active { color: #fff !important; }
 
-  .site-header .qe-nav { justify-content: flex-end; }
-  .site-header .qe-nav > .nav-item > .nav-link,
-  .home-site-header .qe-nav > .nav-item > .nav-link,
-  .category-site-header .qe-nav > .nav-item > .nav-link {
-    padding: 0 .58rem !important;
-    font-size: .78rem !important;
-  }
+  .site-header .qe-nav > .nav-item > .nav-link.is-active { font-weight: 700 !important; }
+  .site-header .qe-nav > .nav-item > .nav-link.is-active::after { transform: scaleX(1); }
 
-  .site-header .qe-submenu,
-  .site-header .qe-submenu-wide,
-  .site-header .qe-submenu-news { top: 76px; }
-}
-
-@media (max-width: 899.98px) {
-  .site-header .qe-nav {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2px;
-    overflow: visible;
-  }
-
-  .site-header .qe-nav > .nav-item { min-width: 0; }
-  .site-header .qe-nav > .nav-item > .nav-link,
-  .home-site-header .qe-nav > .nav-item > .nav-link,
-  .category-site-header .qe-nav > .nav-item > .nav-link {
-    width: 100%;
-    min-height: 40px;
-    justify-content: center;
-    padding: 0 .28rem !important;
-    font-size: .74rem !important;
-    text-align: center;
-  }
-
-  .site-header .qe-nav .dropdown-toggle::after { margin-left: .42rem; }
-  .site-header .qe-submenu,
-  .site-header .qe-submenu-wide,
-  .site-header .qe-submenu-news { top: 148px; }
-
-  .category-site-header + main .members-category-title,
-  .category-site-header + main .category-hero-title,
-  .category-site-header + main .about-hero-title { transform: translateY(34px); }
+  /* 하위 메뉴는 열지 않는다. 각 페이지 위쪽 탭에서 고른다. */
+  .site-header .qe-submenu { display: none !important; }
 }
 
 /* Modern iNES identity sizing. */
