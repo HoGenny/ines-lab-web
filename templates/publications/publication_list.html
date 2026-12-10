@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-shell category-page publication-category-page">
+  {% include 'partials/_category_hero.html' %}
+  {% include 'partials/_section_nav.html' %}
+
+  <section class="section-block publication-directory">
+    <div class="publication-summary">
+      <p><strong>{{ publication_count }}</strong> records</p>
+      <span>{% if publication_section == 'presentation' %}Presentation{% else %}Papers{% endif %} · {{ selected_team|upper }}</span>
+    </div>
+
+    {% if publications_by_year %}
+      {% for year, publications in publications_by_year.items %}
+        <article class="surface-card card-pad publication-year-group">
+          <h2 class="section-heading with-line">{{ year }}</h2>
+          <div class="grid-2">
+            {% for pub in publications %}
+              <article class="surface-card card-pad publication-row">
+                <div class="publication-team-mark publication-team-{{ pub.team|default:'lab' }}">{{ pub.get_team_display|default:"iNES" }}</div>
+                <div class="publication-row-body">
+                  <p class="publication-kind">{{ pub.get_kind_display }}{% if pub.venue %} · {{ pub.venue }}{% endif %}{% if pub.domestic %} · 국내{% endif %}</p>
+                  <h3 class="card-title">{{ pub.title }}</h3>
+                  {% if pub.authors %}<p class="card-text">{{ pub.authors|linebreaksbr }}</p>{% endif %}
+                  <ul class="meta-list">
+                    <li><strong>Date:</strong> {{ pub.published|date:"F Y" }}</li>
+                    {% if pub.details %}<li>{{ pub.details }}</li>{% endif %}
+                  </ul>
+                </div>
+                <div class="chip-row publication-links">
+                  {% if pub.doi %}<a class="button-ghost" href="{{ pub.doi_url }}" target="_blank" rel="noreferrer">DOI</a>{% endif %}
+                  {% if pub.url %}<a class="button-primary" href="{{ pub.url }}" target="_blank" rel="noreferrer">Link</a>{% endif %}
+                  {% if pub.pdf %}<a class="button-primary" href="{{ pub.pdf.url }}" target="_blank" rel="noreferrer">PDF</a>{% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </article>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">No publication records are available.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

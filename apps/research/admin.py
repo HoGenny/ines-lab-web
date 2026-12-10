@@ -13,7 +13,7 @@ class ResearchAreaAdmin(admin.ModelAdmin):
 
 @admin.register(FundingAgency)
 class FundingAgencyAdmin(admin.ModelAdmin):
-    list_display = ["name", "short_name"]
+    list_display = ["name", "short_name", "tone"]
     search_fields = ["name", "short_name"]
 
 
@@ -28,13 +28,12 @@ class ProjectAdmin(admin.ModelAdmin):
     list_editable = ["featured"]
     list_filter = ["team", "agency", "areas"]
     search_fields = ["title", "summary", "keywords", "code"]
-    prepopulated_fields = {"slug": ["title"]}
     autocomplete_fields = ["lead", "members", "agency"]
     filter_horizontal = ["areas"]
     inlines = [ProjectImageInline]
     fieldsets = [
-        ("기본", {"fields": ["title", "slug", "team", "summary", "description", "cover", "featured"]}),
-        ("기간·지원", {"fields": ["start_date", "end_date", "agency", "program", "code"]}),
+        ("기본", {"fields": ["title", "team", "summary", "description", "cover", "featured"]}),
+        ("기간·지원", {"fields": ["start_date", "end_date", "agency", "program", "category", "code"]}),
         ("사람·분야", {"fields": ["lead", "members", "areas", "keywords"]}),
         ("링크", {"fields": ["github_url", "paper_url", "other_url"]}),
     ]

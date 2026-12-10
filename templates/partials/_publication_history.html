@@ -1,0 +1,31 @@
+{% if person.recent_papers or person.recent_presentations %}
+<div class="member-publication-history">
+  {% if person.recent_papers %}
+  <section>
+    <h4>Recent Papers</h4>
+    <ol>
+      {% for publication in person.recent_papers %}
+      <li>
+        {% if publication.link %}<a href="{{ publication.link }}" target="_blank" rel="noreferrer">{% endif %}{{ publication.title }}{% if publication.link %}</a>{% endif %}
+        <small>{{ publication.venue }}{% if publication.venue %} · {% endif %}{{ publication.published|date:"Y" }}</small>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if person.recent_presentations %}
+  <section>
+    <h4>Recent Presentations</h4>
+    <ol>
+      {% for publication in person.recent_presentations %}
+      <li>
+        {% if publication.link %}<a href="{{ publication.link }}" target="_blank" rel="noreferrer">{% endif %}{{ publication.title }}{% if publication.link %}</a>{% endif %}
+        <small>{{ publication.venue }}{% if publication.venue %} · {% endif %}{{ publication.published|date:"Y" }}</small>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+</div>
+{% endif %}

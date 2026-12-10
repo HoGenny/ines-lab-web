@@ -18,14 +18,14 @@ def normalize_name(name):
 
 class Person(models.Model):
     class Role(models.TextChoices):
-        PROFESSOR = "professor", "Professor"
-        POSTDOC = "postdoc", "Postdoctoral Researcher"
-        PHD = "phd", "Ph.D. Student"
-        MS_PHD = "ms_phd", "M.S.–Ph.D. Student"
-        MS = "ms", "M.S. Student"
-        BS_MS = "bs_ms", "B.S.–M.S. Student"
-        UNDERGRAD = "undergrad", "Undergraduate Researcher"
-        STAFF = "staff", "Staff"
+        PROFESSOR = "professor", "교수"
+        CO_ADVISOR = "co_advisor", "공동 지도교수"
+        POSTDOC = "postdoc", "박사후연구원"
+        RESEARCHER = "researcher", "연구원"
+        PHD = "phd", "박사과정"
+        MS = "ms", "석사과정"
+        BS_MS = "bs_ms", "학석사 과정"
+        UNDERGRAD = "undergrad", "학사과정"
 
     class Status(models.TextChoices):
         CURRENT = "current", "재학·재직"
@@ -44,10 +44,12 @@ class Person(models.Model):
     email = models.EmailField("이메일", blank=True)
     show_email = models.BooleanField("이메일 공개", default=True)
     department = models.CharField("학과", max_length=150, blank=True)
-    title = models.CharField(
-        "직함", max_length=150, blank=True, help_text="교수님 등 직함을 따로 적을 때. 예: Associate Professor"
-    )
-    interests = models.CharField("연구 관심 분야", max_length=255, blank=True, help_text="쉼표로 구분")
+    title = models.CharField("직위", max_length=150, blank=True, help_text="교수님 직위. 예: 부교수")
+    specialty = models.CharField("전공분야", max_length=200, blank=True)
+    phone = models.CharField("사무실 전화", max_length=40, blank=True)
+    office = models.CharField("사무실 주소", max_length=200, blank=True)
+    interests = models.CharField("키워드", max_length=255, blank=True, help_text="쉼표로 구분")
+    research_fields = models.TextField("관심 연구/교육 분야", blank=True)
     bio = models.TextField("소개", blank=True)
     motto = models.CharField("한마디", max_length=100, blank=True)
     start_year = models.PositiveSmallIntegerField("합류 연도", null=True, blank=True)
@@ -81,9 +83,22 @@ class Person(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        if self.role == self.Role.PROFESSOR:
-            return reverse("people:professor")
-        return reverse("people:list") + f"#{self.slug}"
+        if self.role in (self.Role.PROFESSOR, self.Role.CO_ADVISOR):
+            return reverse("members") + "?section=professor"
+        section = "alumni" if self.status == self.Status.ALUMNI else "students"
+        return reverse("members") + f"?section={section}#{self.slug}"
+
+    @property
+    def display_name(self):
+        return str(self)
+
+    @property
+    def team_label(self):
+        return {"hw": "Hardware Team", "ai": "AI Team"}.get(self.team, "")
+
+    @property
+    def public_email(self):
+        return self.email if self.show_email else ""
 
     @property
     def interest_list(self):

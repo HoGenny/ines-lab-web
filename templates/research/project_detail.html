@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-shell category-page project-category-page project-detail-page">
+  {% include 'partials/_category_hero.html' %}
+
+  <section class="project-detail-intro">
+    <a class="project-back-link" href="/projects/?team={{ project.team }}">
+      <span aria-hidden="true">←</span> Back to Projects
+    </a>
+
+    <div class="project-detail-heading">
+      <div>
+        <p class="project-detail-eyebrow">
+          {% if project.is_ongoing %}<span>Ongoing</span>{% else %}<span>Completed</span>{% endif %}
+          {{ project.get_team_display }}
+        </p>
+        <h2>{{ project.title }}</h2>
+      </div>
+      {% if project.github_url or project.paper_url or project.other_url %}
+      <div class="project-detail-actions">
+        {% if project.github_url %}<a class="button-ghost" href="{{ project.github_url }}" target="_blank" rel="noreferrer">GitHub</a>{% endif %}
+        {% if project.paper_url %}<a class="button-primary" href="{{ project.paper_url }}" target="_blank" rel="noreferrer">Paper</a>{% endif %}
+        {% if project.other_url %}<a class="button-primary" href="{{ project.other_url }}" target="_blank" rel="noreferrer">More</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="project-detail-layout">
+    <article class="project-detail-main">
+      <header class="project-detail-section-head">
+        <span aria-hidden="true"></span>
+        <p>Project Overview</p>
+        <h3>About the project</h3>
+      </header>
+      {% if project.description %}
+        <div class="project-description">{{ project.description|linebreaks }}</div>
+      {% else %}
+        <div class="empty-state">Project description is not available yet.</div>
+      {% endif %}
+
+      {% if project.areas.all or keywords or project.members.all %}
+      <div class="project-detail-groups">
+        {% if project.areas.all %}
+        <section>
+          <h4>Research Areas</h4>
+          <div class="chip-row">
+            {% for area in project.areas.all %}<span class="chip">{{ area.title }}</span>{% endfor %}
+          </div>
+        </section>
+        {% endif %}
+
+        {% if keywords %}
+        <section>
+          <h4>Keywords</h4>
+          <div class="chip-row">
+            {% for keyword in keywords %}{% if keyword %}<span class="chip">{{ keyword }}</span>{% endif %}{% endfor %}
+          </div>
+        </section>
+        {% endif %}
+
+        {% if project.members.all %}
+        <section>
+          <h4>Members</h4>
+          <div class="chip-row">
+            {% for member in project.members.all %}<span class="member-chip">{{ member.display_name }}</span>{% endfor %}
+          </div>
+        </section>
+        {% endif %}
+      </div>
+      {% endif %}
+    </article>
+
+    <aside class="project-facts" aria-label="Project information">
+      <p class="project-facts-label">Information</p>
+      <dl>
+        <div><dt>Team</dt><dd>{{ project.get_team_display }}</dd></div>
+        <div><dt>Status</dt><dd>{% if project.is_ongoing %}Ongoing{% else %}Completed{% endif %}</dd></div>
+        {% if project.code %}<div><dt>Project No.</dt><dd>{{ project.code }}</dd></div>{% endif %}
+        {% if project.category %}<div><dt>Project Type</dt><dd>{{ project.category }}</dd></div>{% endif %}
+        {% if project.lead %}<div><dt>Project Lead</dt><dd>{{ project.lead.display_name }}</dd></div>{% endif %}
+        {% if project.agency %}<div><dt>Funding</dt><dd>{{ project.agency.name }}</dd></div>{% endif %}
+        <div>
+          <dt>Duration</dt>
+          <dd>
+            {% if project.start_date %}{{ project.start_date|date:"Y.m.d" }}{% else %}TBD{% endif %}
+            <span aria-hidden="true">—</span>
+            {% if project.end_date %}{{ project.end_date|date:"Y.m.d" }}{% else %}TBD{% endif %}
+          </dd>
+        </div>
+      </dl>
+    </aside>
+  </section>
+
+</div>
+{% endblock %}

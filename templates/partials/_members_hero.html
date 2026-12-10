@@ -1,0 +1,12 @@
+{% load static %}
+<section class="members-category-hero">
+  <div class="members-category-title">
+    <span>iNES Laboratory</span>
+    <h1>Members</h1>
+  </div>
+  <nav class="members-category-tabs" aria-label="구성원 섹션">
+    <a data-member-tab="professor" href="/members/?section=professor&amp;team={{ selected_team|default:'all' }}"{% if members_section == 'professor' %} class="is-current"{% endif %}>Professor</a>
+    <a data-member-tab="students" href="/members/?section=students&amp;team={{ selected_team|default:'all' }}"{% if members_section == 'students' %} class="is-current"{% endif %}>Students</a>
+    <a data-member-tab="alumni" href="/members/?section=alumni&amp;team={{ selected_team|default:'all' }}"{% if members_section == 'alumni' %} class="is-current"{% endif %}>Alumni</a>
+  </nav>
+</section>

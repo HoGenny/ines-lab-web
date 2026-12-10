@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 100" role="img" aria-labelledby="title desc">
+  <title id="title">iNES Laboratory</title>
+  <desc id="desc">Intelligent Nano-Bio Electronic Systems Laboratory</desc>
+  <g fill="none" fill-rule="evenodd">
+    <g transform="translate(5 7)">
+      <path fill="#0B3158" d="M38 0 72 19.5 38 39 4 19.5z"/>
+      <path fill="#0B3158" d="m4 25 30.5 17.5V78L4 60.5z"/>
+      <path fill="#167D8D" d="m41.5 42.5 30.5-17.5v35.5L41.5 78z"/>
+      <path stroke="#FFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.2" d="M21 53V26.5L55 53V26.5"/>
+      <circle cx="21" cy="61.5" r="3.5" fill="#F2A51A"/>
+      <circle cx="55" cy="61.5" r="3.5" fill="#F2A51A"/>
+    </g>
+    <text x="94" y="61" fill="#0B3158" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="700" letter-spacing="-2.5">iNES</text>
+    <text x="232" y="60" fill="#167D8D" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" letter-spacing="5">LAB</text>
+    <path stroke="#B4C1CC" stroke-width="1" d="M96 71.5h270"/>
+    <text x="96" y="88" fill="#496579" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600" letter-spacing="1.55">INTELLIGENT NANO-BIO ELECTRONIC SYSTEMS</text>
+  </g>
+</svg>

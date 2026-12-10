@@ -9,11 +9,7 @@ admin.site.index_title = "사이트 내용 관리"
 
 @admin.register(LabInfo)
 class LabInfoAdmin(admin.ModelAdmin):
-    fieldsets = [
-        ("기본", {"fields": ["name", "full_name", "tagline", "intro", "hero_image"]}),
-        ("연락처", {"fields": ["university", "address", "room", "email", "phone", "map_url"]}),
-        ("모집", {"fields": ["recruiting"]}),
-    ]
+    fields = ["name", "address", "phone", "fax", "email", "map_embed_url"]
 
     def has_add_permission(self, request):
         return not LabInfo.objects.exists()

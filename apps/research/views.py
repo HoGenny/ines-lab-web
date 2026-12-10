@@ -1,39 +1,29 @@
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 
 from apps.core.models import Team
 
-from .models import Project, ResearchArea
+from .models import Project
 
 
-def index(request):
-    team = request.GET.get("team", "")
-    status = request.GET.get("status", "")
-    projects = Project.objects.select_related("agency").prefetch_related("areas")
-    areas = ResearchArea.objects.all()
-    if team in Team.values:
+def project_list(request):
+    team = request.GET.get("team", "all")
+    if team not in Team.values:
+        team = "all"
+    projects = Project.objects.select_related("agency")
+    if team != "all":
         projects = projects.filter(team=team)
-        areas = areas.filter(team=team)
-    if status == "ongoing":
-        projects = projects.ongoing()
-    elif status == "finished":
-        projects = projects.finished()
-    context = {
-        "areas": areas,
-        "projects": projects,
-        "team": team,
-        "status": status,
-        "teams": Team.choices,
-    }
-    return render(request, "research/index.html", context)
+    page = Paginator(projects, 10).get_page(request.GET.get("page"))
+    return render(request, "research/project_list.html", {
+        "projects": page, "project_count": page.paginator.count, "selected_team": team,
+    })
 
 
-def project_detail(request, slug):
+def project_detail(request, pk):
     project = get_object_or_404(
-        Project.objects.select_related("agency", "lead").prefetch_related("members", "areas", "images"),
-        slug=slug,
+        Project.objects.select_related("agency", "lead").prefetch_related("members", "areas", "images"), pk=pk
     )
-    return render(
-        request,
-        "research/project.html",
-        {"project": project, "publications": project.publications.all()},
-    )
+    return render(request, "research/project_detail.html", {
+        "project": project, "keywords": project.keyword_list, "selected_team": project.team,
+        "publications": project.publications.all(),
+    })

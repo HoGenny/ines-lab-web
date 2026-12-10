@@ -18,6 +18,7 @@ from apps.research.models import FundingAgency, Project, ResearchArea
 PEOPLE = [
     # name, name_ko, role, status, team, interests, start, end, now
     ("Alex Kim", "김알렉스", "professor", "current", "", "Bioelectronics, Neural interfaces, Integrated circuits", 2018, None, ""),
+    ("Chris Park", "박크리스", "co_advisor", "current", "ai", "", 2024, None, ""),
     ("Jiwoo Han", "한지우", "phd", "current", "hw", "Neural stimulator IC, Low-power circuits", 2021, None, ""),
     ("Minseo Park", "박민서", "ms", "current", "ai", "Computer vision, Medical AI", 2024, None, ""),
     ("Daniel Lee", "이다니엘", "ms", "current", "hw", "Wireless power transfer, Telemetry", 2025, None, ""),
@@ -57,10 +58,10 @@ PUBLICATIONS = [
 ]
 
 POSTS = [
-    ("award", "Best Paper Award at the IEIE Summer Conference", date(2026, 6, 27), "하계학술대회에서 무선 텔레메트리 연구로 우수논문상을 받았습니다.", [3]),
-    ("event", "Lab visit to a partner research institute", date(2026, 5, 14), "협력 연구기관을 방문해 공동 연구 계획을 논의했습니다.", [0, 1]),
-    ("notice", "Recruiting M.S. and Ph.D. students for 2027", date(2026, 11, 2), "2027년 전기 대학원생을 모집합니다. 관심 있는 학생은 이메일로 연락 주세요.", []),
-    ("event", "iNES Lab workshop 2026", date(2026, 8, 20), "여름 워크숍에서 한 해 연구를 돌아보고 계획을 세웠습니다.", []),
+    ("award", "대한전자공학회 하계학술대회 우수논문상", date(2026, 6, 27), "하계학술대회에서 무선 텔레메트리 연구로 우수논문상을 받았습니다.", [3]),
+    ("event", "협력 연구기관 방문", date(2026, 5, 14), "협력 연구기관을 방문해 공동 연구 계획을 논의했습니다.", [0, 1]),
+    ("notice", "[2026. 11. 02] 2027학년도 전기 대학원생 모집", date(2026, 11, 2), "2027년 전기 대학원생을 모집합니다. 관심 있는 학생은 이메일로 연락 주세요.", []),
+    ("notice", "[2026. 08. 20] 2026 iNES Lab 여름 워크숍", date(2026, 8, 20), "여름 워크숍에서 한 해 연구를 돌아보고 계획을 세웠습니다.", []),
 ]
 
 
@@ -80,15 +81,8 @@ class Command(BaseCommand):
             return
 
         lab = LabInfo.load()
-        lab.tagline = "회로, 센서, 인공지능을 연결해 의료와 일상에 쓰이는 지능형 시스템을 만듭니다."
-        lab.intro = (
-            "iNES Lab은 전자공학, 의생명공학, 인공지능을 함께 연구합니다.\n\n"
-            "하드웨어팀은 신경 자극·기록 회로, 무선 전력 전송, 나노포어 센서를 설계하고, "
-            "AI팀은 의료 영상과 생체 신호, 소리를 이해하는 모델을 만듭니다. "
-            "두 팀이 함께 회로에서 알고리즘까지 이어지는 하나의 시스템을 완성하는 것이 목표입니다."
-        )
-        lab.address = "1342 Seongnam-daero, Sujeong-gu, Seongnam-si, Gyeonggi-do, Korea"
-        lab.room = "IT College, Room 000"
+        lab.address = "경기 성남시 수정구 성남대로 1342,\n가천대학교 AI공학관"
+        lab.phone = "(+82) 031-000-0000"
         lab.email = "lab@example.com"
         lab.save()
 
@@ -96,13 +90,18 @@ class Command(BaseCommand):
         for i, (name, ko, role, status, team, interests, start, end, now) in enumerate(PEOPLE):
             people.append(Person.objects.create(
                 name=name, name_ko=ko, role=role, status=status, team=team, interests=interests,
-                start_year=start, end_year=end, current_position=now, order=i,
+                start_year=start, end_year=end, order=i,
                 department="Department of Biomedical Engineering",
                 email=f"{name.split()[0].lower()}@example.com",
-                title="Associate Professor" if role == "professor" else "",
+                title={"professor": "부교수", "co_advisor": "Assistant Professor"}.get(role, ""),
+                motto="Sense, connect, interpret." if i == 2 else "",
+                current_position=now,
             ))
         prof = people[0]
         prof.bio = "생체 신호와 전자 회로가 만나는 지점을 연구합니다. 신경 인터페이스, 무선 의료기기, 지능형 센서 시스템을 주로 다룹니다."
+        prof.specialty = "바이오 전자 시스템"
+        prof.office = "AI공학관 000호"
+        prof.research_fields = "신경 인터페이스 집적회로, 무선 의료기기, 지능형 헬스케어"
         prof.save()
         for i, (kind, period, text) in enumerate([
             ("education", "2008 – 2013", "Ph.D., Electrical Engineering, Example University"),
@@ -114,29 +113,33 @@ class Command(BaseCommand):
 
         areas = [ResearchArea.objects.create(title=t, team=team, summary=s, order=i) for i, (t, team, s) in enumerate(AREAS)]
         agencies = [
-            FundingAgency.objects.create(short_name="NRF", name="한국연구재단"),
-            FundingAgency.objects.create(short_name="IITP", name="정보통신기획평가원"),
-            FundingAgency.objects.create(short_name="KEIT", name="한국산업기술평가관리원"),
+            FundingAgency.objects.create(short_name="NRF", name="한국연구재단", tone="nrf"),
+            FundingAgency.objects.create(short_name="MSIT", name="과학기술정보통신부", tone="msit"),
+            FundingAgency.objects.create(short_name="KRIBB", name="한국생명공학연구원", tone="kribb"),
         ]
+        programs = ["중견연구", "STEAM 연구사업", "공동 연구기관"]
         projects = []
         for title, team, summary, start, end, agency, area_idx in PROJECTS:
             project = Project.objects.create(
                 title=title, team=team, summary=summary, start_date=start, end_date=end,
-                agency=agencies[agency], lead=prof, featured=end is None,
+                agency=agencies[agency], program=programs[agency], lead=prof, featured=end is None,
                 description=summary + ".\n\n세부 내용은 관리자 페이지에서 입력합니다.",
                 keywords=", ".join(areas[i].title for i in area_idx),
             )
             project.areas.set(areas[i] for i in area_idx)
-            project.members.set(p for p in people[1:8] if p.team == team)
+            project.members.set(p for p in people[2:9] if p.team == team)
             projects.append(project)
 
         for kind, title, authors, venue, published, domestic in PUBLICATIONS:
+            first = next((p for p in people if p.name == authors.split(",")[0].strip()), None)
             Publication.objects.create(
                 kind=kind, title=title, authors=authors, venue=venue, published=published, domestic=domestic,
+                team=first.team if first else "", doi="10.0000/example" if kind == "journal" else "",
             )
 
         for kind, title, day, summary, who in POSTS:
-            post = Post.objects.create(kind=kind, title=title, date=day, summary=summary, body=summary)
-            post.people.set(people[i] for i in who)
+            post = Post.objects.create(kind=kind, title=title, date=day, summary=summary, body=summary, author=people[2])
+            post.people.set(people[i + 1] for i in who)
 
-        self.stdout.write(self.style.SUCCESS("예시 데이터를 넣었습니다."))
+        if options.get("verbosity", 1):
+            self.stdout.write(self.style.SUCCESS("예시 데이터를 넣었습니다."))

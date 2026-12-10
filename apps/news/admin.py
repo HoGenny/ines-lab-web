@@ -20,10 +20,10 @@ class PostAdmin(admin.ModelAdmin):
     list_filter = ["kind", "team", "published"]
     search_fields = ["title", "summary", "body"]
     date_hierarchy = "date"
-    autocomplete_fields = ["people"]
+    autocomplete_fields = ["author", "people"]
     inlines = [PostImageInline, PostAttachmentInline]
     fieldsets = [
-        (None, {"fields": ["kind", "team", "title", "date", "summary", "body", "cover"]}),
+        (None, {"fields": ["kind", "team", "title", "date", "author", "summary", "body", "cover"]}),
         ("관련", {"fields": ["people", "link"]}),
         ("표시", {"fields": ["pinned", "published"]}),
     ]

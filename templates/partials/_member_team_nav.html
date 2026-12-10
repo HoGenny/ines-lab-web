@@ -1,0 +1,7 @@
+<nav class="section-local-nav members-team-nav" aria-label="구성원 팀 필터">
+  <div class="section-local-inner">
+    <a href="/members/?section={{ members_section }}&amp;team=all"{% if selected_team == 'all' %} class="is-current"{% endif %}>All</a>
+    <a href="/members/?section={{ members_section }}&amp;team=hw"{% if selected_team == 'hw' %} class="is-current"{% endif %}>HW</a>
+    <a href="/members/?section={{ members_section }}&amp;team=ai"{% if selected_team == 'ai' %} class="is-current"{% endif %}>AI</a>
+  </div>
+</nav>

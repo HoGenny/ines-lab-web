@@ -7,8 +7,8 @@ from apps.research.models import Project
 
 class StaticSitemap(Sitemap):
     def items(self):
-        return ["home", "about", "people:list", "people:professor", "research:index",
-                "publications:list", "news:list", "gallery"]
+        return ["home", "about", "contact", "members", "publication_list", "project_list",
+                "notice_list", "award_list", "gallery"]
 
     def location(self, item):
         return reverse(item)
@@ -19,12 +19,12 @@ class ProjectSitemap(Sitemap):
         return Project.objects.all()
 
 
-class PostSitemap(Sitemap):
+class NoticeSitemap(Sitemap):
     def items(self):
-        return Post.objects.filter(published=True)
+        return Post.objects.filter(published=True, kind=Post.Kind.NOTICE)
 
     def lastmod(self, obj):
         return obj.updated_at
 
 
-sitemaps = {"static": StaticSitemap, "projects": ProjectSitemap, "news": PostSitemap}
+sitemaps = {"static": StaticSitemap, "projects": ProjectSitemap, "notices": NoticeSitemap}

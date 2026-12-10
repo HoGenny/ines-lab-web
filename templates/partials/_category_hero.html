@@ -1,0 +1,13 @@
+{% load static %}
+<section class="category-hero{% if '/projects/' in request.path %} category-hero-projects{% elif '/publications/' in request.path %} category-hero-publications{% elif '/notices/' in request.path or '/awards/' in request.path or '/gallery/' in request.path %} category-hero-news{% else %} category-hero-research{% endif %}">
+  <div class="category-hero-title">
+    <span>{% if '/projects/' in request.path or '/publications/' in request.path or '/notices/' in request.path or '/awards/' in request.path or '/gallery/' in request.path %}iNES Laboratory{% elif '/ai/' in request.path %}AI Team{% else %}Hardware Team{% endif %}</span>
+    <h1>
+      {% if '/projects/' in request.path %}Projects
+      {% elif '/publications/' in request.path %}Publications
+      {% elif '/notices/' in request.path or '/awards/' in request.path or '/gallery/' in request.path %}News and Notices
+      {% else %}Research{% endif %}
+    </h1>
+  </div>
+  {% include 'partials/_section_nav.html' with hero_tabs=True %}
+</section>

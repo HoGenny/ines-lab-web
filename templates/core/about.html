@@ -1,50 +1,82 @@
-{% extends "base.html" %}
-{% block title %}About{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+
 {% block content %}
-{% include "partials/page_header.html" with eyebrow="About" title=lab.full_name lead=lab.tagline %}
-<section class="container-page grid gap-12 py-16 lg:grid-cols-[1fr_320px]">
-  <div class="prose-body text-[16px] leading-8">{{ lab.intro|default:"연구실 소개를 관리자 페이지의 ‘연구실 정보’에서 입력하세요."|linebreaks }}</div>
-  <aside class="h-fit rounded-2xl border border-line p-6">
-    <p class="text-sm font-semibold">At a glance</p>
-    <dl class="mt-4 space-y-3 text-sm">
-      <div><dt class="text-muted">Affiliation</dt><dd class="font-medium">{{ lab.university }}</dd></div>
-      <div><dt class="text-muted">Research teams</dt><dd class="font-medium">Hardware · AI</dd></div>
-      <div><dt class="text-muted">Director</dt><dd><a class="font-medium hover:text-brand-600" href="{% url 'people:professor' %}">Professor →</a></dd></div>
-    </dl>
-  </aside>
-</section>
-
-{% if areas %}
-<section class="border-y border-line bg-paper">
-  <div class="container-page py-16">
-    <p class="eyebrow">Research areas</p>
-    <div class="mt-8 grid gap-4 md:grid-cols-2">
-      {% for area in areas %}
-      <a href="{{ area.get_absolute_url }}" class="rounded-2xl bg-white p-6 transition hover:shadow-md">
-        <p class="text-xs font-semibold text-brand-600">{{ area.get_team_display }}</p>
-        <h3 class="mt-1.5 text-lg font-bold">{{ area.title }}</h3>
-        <p class="mt-2 text-sm leading-6 text-muted">{{ area.summary }}</p>
-      </a>
-      {% endfor %}
+<div class="about-page">
+  <section class="about-hero">
+    <div class="about-hero-title">
+      <span>iNES Laboratory</span>
+      <h1>About</h1>
     </div>
-  </div>
-</section>
-{% endif %}
+    <nav class="about-hero-tabs" aria-label="About sections">
+      <a class="is-current" data-about-tab="laboratory" href="#laboratory">Laboratory</a>
+      <a href="/contact/">Location</a>
+    </nav>
+  </section>
 
-<section id="contact" class="container-page grid gap-10 py-16 md:grid-cols-2">
-  <div>
-    <p class="eyebrow">Contact</p>
-    <h2 class="section-title mt-3">Visit us</h2>
-    <dl class="mt-8 space-y-5 text-[15px]">
-      {% if lab.address %}<div><dt class="text-sm text-muted">Address</dt><dd class="mt-1 font-medium leading-7">{{ lab.address }}{% if lab.room %}<br>{{ lab.room }}{% endif %}</dd></div>{% endif %}
-      {% if lab.email %}<div><dt class="text-sm text-muted">Email</dt><dd class="mt-1 font-medium"><a class="hover:text-brand-600" href="mailto:{{ lab.email }}">{{ lab.email }}</a></dd></div>{% endif %}
-      {% if lab.phone %}<div><dt class="text-sm text-muted">Phone</dt><dd class="mt-1 font-medium">{{ lab.phone }}</dd></div>{% endif %}
-    </dl>
-    {% if lab.map_url %}<a href="{{ lab.map_url }}" rel="noopener" class="mt-8 inline-flex rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-ink/85">Open in map</a>{% endif %}
+  <div class="about-content">
+    <section class="about-section" id="laboratory">
+      <header class="about-section-head">
+        <span aria-hidden="true"></span>
+        <h2>Laboratory</h2>
+      </header>
+      <div class="about-introduction">
+        <p class="about-lead">지능형 나노바이오 전자 시스템 연구실(iNES)은 전자공학, 의생명공학, 인공지능을 연결하여 실제 의료와 일상에 적용할 수 있는 통합 시스템을 연구합니다.</p>
+        <p>센서와 집적회로에서 시작해 무선 데이터·전력 전송, 생체신호 분석, 인공지능 기반 진단까지 이어지는 전체 기술 흐름을 함께 설계합니다. 하드웨어와 AI 연구팀은 서로의 전문성을 공유하며 차세대 헬스케어 플랫폼을 구현합니다.</p>
+        <p>iNES는 바이오 전자 시스템과 지능형 헬스케어 분야에서 학제 간 연구를 이어오며 학생 연구자들과 함께 성장하고 있습니다. 회로·센서·신호처리·AI를 하나의 시스템으로 연결하고, 연구 성과가 산업과 사회의 문제 해결로 이어지도록 다양한 협력을 추진합니다.</p>
+      </div>
+
+      <div class="about-feature-grid">
+        <article class="about-feature about-feature-wide">
+          <img src="{% static 'images/history/Kim.jpg' %}" alt="iNES laboratory research leadership">
+          <div>
+            <small>LABORATORY</small>
+            <h3>연구실의 발자취</h3>
+            <p>iNES는 바이오 전자 시스템과 지능형 헬스케어 분야에서 학제 간 연구를 이어오며 학생 연구자들과 함께 성장하고 있습니다.</p>
+          </div>
+        </article>
+        <article class="about-feature">
+          <img src="{% static 'images/history/sound.jpg' %}" alt="Intelligent healthcare research">
+          <div>
+            <small>INTEGRATION</small>
+            <h3>융합 연구 성과</h3>
+            <p>회로·센서·신호처리·AI를 하나의 시스템으로 연결합니다.</p>
+          </div>
+        </article>
+        <article class="about-feature">
+          <img src="{% static 'images/history/car.jpg' %}" alt="Applied intelligent systems">
+          <div>
+            <small>COLLABORATION</small>
+            <h3>산학 협력</h3>
+            <p>연구 성과가 산업과 사회의 문제 해결로 이어지도록 협력합니다.</p>
+          </div>
+        </article>
+      </div>
+      <a class="about-outline-link" href="/awards/">Awards 살펴보기 <span>→</span></a>
+    </section>
+
+    <section class="about-section" id="laboratory-facility">
+      <header class="about-section-head">
+        <span aria-hidden="true"></span>
+        <h2>Facility</h2>
+      </header>
+      <p class="about-lead">소자와 회로의 설계부터 측정, 데이터 분석까지 하나의 연구 흐름으로 수행할 수 있는 환경을 운영합니다.</p>
+      <div class="about-facility-grid">
+        <article>
+          <img src="{% static 'images/articles/ssl_structure.jpg' %}" alt="Integrated circuit design environment">
+          <span>01</span><h3>IC &amp; System Design</h3><p>아날로그·혼성신호 회로와 바이오 전자 시스템 설계</p>
+        </article>
+        <article>
+          <img src="{% static 'images/articles/pcb.jpg' %}" alt="Bioelectronic measurement environment">
+          <span>02</span><h3>Measurement</h3><p>센서 인터페이스, PCB 프로토타이핑과 정밀 계측</p>
+        </article>
+        <article>
+          <img src="{% static 'images/research_topic/NLP.jpg' %}" alt="Artificial intelligence computing environment">
+          <span>03</span><h3>AI Computing</h3><p>의생명 데이터 분석과 인공지능 모델 개발 환경</p>
+        </article>
+      </div>
+    </section>
+
   </div>
-  <div class="rounded-2xl bg-paper p-8">
-    <p class="text-sm font-semibold">Prospective students</p>
-    <p class="prose-body mt-3">{{ lab.recruiting|default:"We are looking for motivated graduate and undergraduate researchers. Feel free to reach out by email with your CV."|linebreaksbr }}</p>
-  </div>
-</section>
+</div>
 {% endblock %}

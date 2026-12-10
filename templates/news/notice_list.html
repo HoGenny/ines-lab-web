@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block style %}<link rel="stylesheet" href="{% static 'css/notice.css' %}">{% endblock %}
+{% block content %}
+<div class="page-shell category-page news-category-page notice-board-page">
+  {% include 'partials/_category_hero.html' %}
+  <section class="notice-board" aria-labelledby="notice-list-title">
+    <div class="notice-board-heading">
+      <h2 id="notice-list-title">공지사항</h2>
+      <p>전체 <strong>{{ paginator.count }}</strong>건 <span>{{ page_obj.number }} / {{ paginator.num_pages }} 페이지</span></p>
+    </div>
+    <table class="notice-board-table">
+      <caption class="notice-sr-only">연구실 공지사항 목록</caption>
+      <thead><tr><th scope="col" class="notice-number">번호</th><th scope="col" class="notice-team">구분</th><th scope="col">제목</th><th scope="col" class="notice-author">작성자</th><th scope="col" class="notice-date">등록일</th></tr></thead>
+      <tbody>
+        {% for notice in notices %}
+        <tr>
+          <td class="notice-number">{{ notice.pk }}</td>
+          <td class="notice-team"><span class="notice-team-label">{{ notice.team_label }}</span></td>
+          <td class="notice-title"><a href="{% url 'notice_detail' notice.pk %}">{{ notice.title }}</a></td>
+          <td class="notice-author">{{ notice.author.display_name|default:"iNES Lab" }}</td>
+          <td class="notice-date"><time datetime="{{ notice.date|date:'Y-m-d' }}">{{ notice.date|date:"Y.m.d" }}</time></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="notice-empty">등록된 공지사항이 없습니다.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if paginator.num_pages > 1 %}
+    <nav class="notice-pagination" aria-label="공지사항 페이지">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" aria-label="이전 페이지">←</a>{% endif %}
+      {% for page in custom_range %}
+        {% if page == page_obj.number %}<span aria-current="page">{{ page }}</span>{% else %}<a href="?page={{ page }}" aria-label="{{ page }} 페이지">{{ page }}</a>{% endif %}
+      {% endfor %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" aria-label="다음 페이지">→</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

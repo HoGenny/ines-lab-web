@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block style %}<link rel="stylesheet" href="{% static 'css/notice.css' %}">{% endblock %}
+{% block content %}
+<div class="page-shell category-page news-category-page notice-board-page">
+  {% include 'partials/_category_hero.html' %}
+  <section class="notice-board notice-reader" aria-labelledby="notice-title">
+    <div class="notice-board-heading"><a class="notice-back-link" href="{% url 'notice_list' %}">← 공지사항 목록</a><span class="notice-post-number">No. {{ notice.pk }}</span></div>
+    <article>
+      <header class="notice-reader-head">
+        <span class="notice-team-label">{{ notice.team_label }}</span>
+        <h2 id="notice-title">{{ notice.title }}</h2>
+        <dl class="notice-metadata">
+          <div><dt>작성자</dt><dd>{{ notice.author.display_name|default:"iNES Lab" }}</dd></div>
+          <div><dt>등록일</dt><dd><time datetime="{{ notice.date|date:'Y-m-d' }}">{{ notice.date|date:"Y.m.d" }}</time></dd></div>
+          {% if notice.updated_at|date:'Ymd' > notice.date|date:'Ymd' %}<div><dt>수정일</dt><dd><time datetime="{{ notice.updated_at|date:'c' }}">{{ notice.updated_at|date:"Y.m.d" }}</time></dd></div>{% endif %}
+        </dl>
+      </header>
+      <div class="notice-reader-content">{% include 'partials/_notice_content.html' %}</div>
+    </article>
+    <nav class="notice-neighbors" aria-label="다른 공지사항">
+      <div><span>이전 글</span>{% if prev_notice %}<a href="{% url 'notice_detail' prev_notice.pk %}">{{ prev_notice.title }}</a><time>{{ prev_notice.date|date:"Y.m.d" }}</time>{% else %}<p>이전 글이 없습니다.</p>{% endif %}</div>
+      <div><span>다음 글</span>{% if next_notice %}<a href="{% url 'notice_detail' next_notice.pk %}">{{ next_notice.title }}</a><time>{{ next_notice.date|date:"Y.m.d" }}</time>{% else %}<p>다음 글이 없습니다.</p>{% endif %}</div>
+    </nav>
+    <div class="notice-reader-actions"><a href="{% url 'notice_list' %}">목록으로</a></div>
+  </section>
+</div>
+{% endblock %}

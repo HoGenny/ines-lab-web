@@ -20,8 +20,8 @@ class PersonAdmin(admin.ModelAdmin):
     inlines = [ProfileEntryInline]
     fieldsets = [
         ("기본", {"fields": ["name", "name_ko", "slug", "photo", "role", "title", "status", "team", "order"]}),
-        ("소개", {"fields": ["department", "interests", "bio", "motto"]}),
-        ("연락처·링크", {"fields": ["email", "show_email", "website", "github", "scholar"]}),
+        ("소개", {"fields": ["department", "specialty", "interests", "research_fields", "bio", "motto"]}),
+        ("연락처·링크", {"fields": ["email", "show_email", "phone", "office", "website", "github", "scholar"]}),
         ("기간", {"fields": ["start_year", "end_year", "current_position"]}),
         ("논문 저자 매칭", {"fields": ["author_aliases"], "classes": ["collapse"]}),
     ]

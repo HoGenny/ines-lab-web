@@ -2,31 +2,34 @@ from django.http import HttpResponse
 from django.shortcuts import render
 
 from apps.news.models import Post
-from apps.people.models import Person
 from apps.publications.models import Publication
-from apps.research.models import Project, ResearchArea
+from apps.research.models import Project
 
 
 def home(request):
-    projects = Project.objects.ongoing().select_related("agency")
-    featured = projects.filter(featured=True)
+    projects = Project.objects.select_related("agency")
+    ongoing = list(projects.ongoing()[:3])
+    latest_projects = ongoing + list(projects.exclude(pk__in=[p.pk for p in ongoing])[: 3 - len(ongoing)])
+    notices = Post.objects.filter(published=True, kind=Post.Kind.NOTICE)
     context = {
-        "areas": ResearchArea.objects.all(),
-        "projects": (featured if featured.exists() else projects)[:3],
-        "posts": Post.objects.filter(published=True).prefetch_related("images")[:3],
-        "publications": Publication.objects.all()[:5],
-        "stats": {
-            "members": Person.objects.filter(status=Person.Status.CURRENT).count(),
+        "counts": {
             "projects": projects.count(),
             "publications": Publication.objects.count(),
-            "alumni": Person.objects.filter(status=Person.Status.ALUMNI).count(),
+            "notices": notices.count(),
         },
+        "latest_projects": latest_projects,
+        "latest_publications": Publication.objects.all()[:4],
+        "latest_notices": notices[:4],
     }
     return render(request, "core/home.html", context)
 
 
 def about(request):
-    return render(request, "core/about.html", {"areas": ResearchArea.objects.all()})
+    return render(request, "core/about.html")
+
+
+def contact(request):
+    return render(request, "core/contact.html")
 
 
 def health(request):

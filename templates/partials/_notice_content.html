@@ -1,0 +1,35 @@
+<div class="notice-body">{{ notice.body|urlize|linebreaks }}</div>
+{% if notice.images.all %}
+<div class="notice-photo-story">
+  {% for photo in notice.images.all %}
+  <figure>
+    <a class="notice-image-link" href="{{ photo.image.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ photo.caption|default:notice.title }} 원본 보기 (새 창)"><img src="{{ photo.image.url }}" alt="{{ photo.caption|default:notice.title }}" loading="lazy"></a>
+    {% if photo.caption %}<figcaption>{{ photo.caption }}</figcaption>{% endif %}
+  </figure>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if notice.cover %}
+<section class="notice-poster" aria-labelledby="notice-poster-title">
+  <h2 id="notice-poster-title">안내 자료</h2>
+  <figure>
+    <a class="notice-image-link" href="{{ notice.cover.url }}" target="_blank" rel="noopener noreferrer" aria-label="안내 자료 원본 보기 (새 창)"><img src="{{ notice.cover.url }}" alt="{{ notice.title }} 포스터" loading="lazy"></a>
+  </figure>
+</section>
+{% endif %}
+
+{% if notice.attachments.all %}
+<section class="notice-attachments" aria-labelledby="notice-attachments-title">
+  <h2 id="notice-attachments-title">첨부파일 <small>{{ notice.attachments.count }}</small></h2>
+  <div class="notice-attachment-list">
+    {% for attachment in notice.attachments.all %}
+    <a href="{{ attachment.file.url }}" target="_blank" rel="noreferrer">
+      <span>{{ attachment.file_type }}</span>
+      <strong>{{ attachment.display_name }}</strong>
+      <small>새 창에서 보기 ↗</small>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

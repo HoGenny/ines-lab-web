@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="page-shell category-page project-category-page">
+  {% include 'partials/_category_hero.html' %}
+
+  <section class="section-block">
+    <div class="publication-summary">
+      <p><strong>{{ project_count }}</strong> projects</p>
+      <span>PROJECTS · {{ selected_team|upper }}</span>
+    </div>
+
+    {% if projects %}
+      <div class="grid-2">
+        {% for project in projects %}
+          <article class="surface-card" style="overflow: hidden;">
+            <div class="project-logo-panel project-logo-panel--{{ project.branding.tone }}">
+              <div class="project-agency-lockup" aria-label="{{ project.branding.descriptor }}">
+                {% if project.branding.logo_url %}
+                  <img src="{{ project.branding.logo_url }}" alt="{{ project.branding.descriptor }} 로고">
+                {% else %}
+                  <strong>{{ project.branding.name }}</strong>
+                  <small>{{ project.branding.descriptor }}</small>
+                {% endif %}
+              </div>
+              <span class="project-logo-label">{{ project.branding.label }}</span>
+            </div>
+
+            <div class="card-pad">
+              <h2 class="card-title"><a href="{{ project.get_absolute_url }}">{{ project.title }}</a></h2>
+
+              {% if project.summary %}
+                <p class="card-text">{{ project.summary }}</p>
+              {% elif project.description %}
+                <p class="card-text">{{ project.description|truncatewords:18 }}</p>
+              {% endif %}
+
+              <ul class="meta-list" style="margin-top: 0.8rem;">
+                <li><strong>Status:</strong> {% if project.is_ongoing %}Ongoing{% else %}Completed{% endif %}</li>
+                <li>
+                  <strong>Duration:</strong>
+                  {% if project.start_date %}{{ project.start_date|date:"Y-m-d" }}{% else %}TBD{% endif %}
+                  - {% if project.end_date %}{{ project.end_date|date:"Y-m-d" }}{% else %}TBD{% endif %}
+                </li>
+              </ul>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">No projects are available.</div>
+    {% endif %}
+  </section>
+
+  <div class="pagination-shell">
+    <nav aria-label="Project pages">
+      <ul class="pagination">
+        {% if projects.has_previous %}
+          <li class="page-item"><a class="page-link" href="?team={{ selected_team }}&amp;page={{ projects.previous_page_number }}">Prev</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">Prev</span></li>
+        {% endif %}
+
+        {% for num in projects.paginator.page_range %}
+          {% if projects.number == num %}
+            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+          {% else %}
+            <li class="page-item"><a class="page-link" href="?team={{ selected_team }}&amp;page={{ num }}">{{ num }}</a></li>
+          {% endif %}
+        {% endfor %}
+
+        {% if projects.has_next %}
+          <li class="page-item"><a class="page-link" href="?team={{ selected_team }}&amp;page={{ projects.next_page_number }}">Next</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">Next</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</div>
+{% endblock %}

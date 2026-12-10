@@ -1,0 +1,26 @@
+{% if person.recent_papers %}
+<section class="professor-detail-row">
+  <h4>최근 논문</h4>
+  <ol class="professor-publications">
+    {% for publication in person.recent_papers %}
+    <li>
+      {% if publication.link %}<a href="{{ publication.link }}" target="_blank" rel="noreferrer">{% endif %}{{ publication.title }}{% if publication.link %}</a>{% endif %}
+      <small>{{ publication.authors }}{% if publication.venue %} · {{ publication.venue }}{% endif %} · {{ publication.published|date:"Y" }}</small>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{% if person.recent_presentations %}
+<section class="professor-detail-row">
+  <h4>최근 발표</h4>
+  <ol class="professor-publications">
+    {% for publication in person.recent_presentations %}
+    <li>
+      {% if publication.link %}<a href="{{ publication.link }}" target="_blank" rel="noreferrer">{% endif %}{{ publication.title }}{% if publication.link %}</a>{% endif %}
+      <small>{{ publication.authors }}{% if publication.venue %} · {{ publication.venue }}{% endif %} · {{ publication.published|date:"Y" }}</small>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}

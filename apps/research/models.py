@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.core.models import Team
-from apps.core.validators import image_validators
+from apps.core.validators import image_validators, logo_validators
 from apps.people.models import Person
 
 
@@ -40,13 +40,24 @@ class ResearchArea(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        return reverse("research:index") + f"#{self.slug}"
+        return reverse("project_list") + f"#{self.slug}"
 
 
 class FundingAgency(models.Model):
-    short_name = models.CharField("약칭", max_length=50, help_text="예: NRF")
+    """과제 카드 윗부분에 표시되는 지원 기관."""
+
+    class Tone(models.TextChoices):
+        GACHON = "gachon", "가천대학교 (파랑)"
+        NRF = "nrf", "한국연구재단 (하늘색)"
+        KRIBB = "kribb", "한국생명공학연구원 (남색)"
+        MSIT = "msit", "과학기술정보통신부 (짙은 남색)"
+        PENDING = "pending", "기본 (회색)"
+
+    short_name = models.CharField("약칭", max_length=50, help_text="로고가 없을 때 크게 표시. 예: NRF")
     name = models.CharField("기관명", max_length=150, help_text="예: 한국연구재단")
-    logo = models.ImageField("로고", upload_to="agencies/", blank=True, validators=image_validators)
+    logo = models.FileField("로고", upload_to="agencies/", blank=True, validators=logo_validators,
+                            help_text="가로로 긴 로고. 비워 두면 약칭과 기관명이 글자로 표시됩니다.")
+    tone = models.CharField("카드 색상", max_length=20, choices=Tone.choices, default=Tone.PENDING)
 
     class Meta:
         verbose_name = "지원 기관"
@@ -68,7 +79,6 @@ class ProjectQuerySet(models.QuerySet):
 
 class Project(models.Model):
     title = models.CharField("과제명", max_length=255)
-    slug = models.SlugField("주소용 이름", max_length=100, unique=True, blank=True, allow_unicode=True)
     team = models.CharField("팀", max_length=2, choices=Team.choices)
     summary = models.CharField("한 줄 요약", max_length=255, blank=True)
     description = models.TextField("과제 개요", blank=True)
@@ -79,7 +89,9 @@ class Project(models.Model):
         FundingAgency, on_delete=models.SET_NULL, null=True, blank=True, related_name="projects",
         verbose_name="지원 기관",
     )
-    program = models.CharField("지원 사업", max_length=150, blank=True, help_text="예: 중견연구")
+    program = models.CharField("지원 사업 구분", max_length=150, blank=True,
+                               help_text="카드에 표시. 비워 두면 '연구지원기관'. 예: 중견연구")
+    category = models.CharField("과제 유형", max_length=150, blank=True)
     code = models.CharField("과제 번호", max_length=100, blank=True)
     lead = models.ForeignKey(
         Person, on_delete=models.SET_NULL, null=True, blank=True, related_name="led_projects",
@@ -103,13 +115,19 @@ class Project(models.Model):
     def __str__(self):
         return self.title
 
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = unique_slug(self, self.title)
-        super().save(*args, **kwargs)
-
     def get_absolute_url(self):
-        return reverse("research:project", args=[self.slug])
+        return reverse("project_detail", args=[self.pk])
+
+    @property
+    def branding(self):
+        """카드 윗부분 지원 기관 영역에 표시할 값."""
+        label = self.program or "연구지원기관"
+        agency = self.agency
+        if agency is None:
+            return {"name": "RESEARCH", "descriptor": "지원기관 확인 필요", "label": label,
+                    "tone": "pending", "logo_url": ""}
+        return {"name": agency.short_name, "descriptor": agency.name, "label": label,
+                "tone": agency.tone, "logo_url": agency.logo.url if agency.logo else ""}
 
     @property
     def is_ongoing(self):

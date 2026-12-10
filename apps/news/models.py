@@ -11,9 +11,9 @@ class Post(models.Model):
     """공지·수상·행사 소식을 한 모델로 관리한다."""
 
     class Kind(models.TextChoices):
-        NOTICE = "notice", "Notice"
-        AWARD = "award", "Award"
-        EVENT = "event", "Event"
+        NOTICE = "notice", "공지"
+        AWARD = "award", "수상"
+        EVENT = "event", "활동 사진"
 
     kind = models.CharField("구분", max_length=10, choices=Kind.choices, default=Kind.NOTICE)
     team = models.CharField("팀", max_length=2, choices=Team.choices, blank=True)
@@ -22,6 +22,10 @@ class Post(models.Model):
     summary = models.CharField("요약", max_length=300, blank=True, help_text="목록에 보일 한두 문장")
     body = models.TextField("내용", blank=True)
     cover = models.ImageField("대표 사진", upload_to="news/", blank=True, validators=image_validators)
+    author = models.ForeignKey(
+        Person, on_delete=models.SET_NULL, null=True, blank=True, related_name="authored_posts",
+        verbose_name="작성자",
+    )
     people = models.ManyToManyField(
         Person, blank=True, related_name="posts", verbose_name="관련 구성원", help_text="수상자, 발표자 등"
     )
@@ -40,7 +44,15 @@ class Post(models.Model):
         return self.title
 
     def get_absolute_url(self):
-        return reverse("news:detail", args=[self.pk])
+        if self.kind == self.Kind.AWARD:
+            return reverse("award_list")
+        if self.kind == self.Kind.EVENT:
+            return reverse("gallery")
+        return reverse("notice_detail", args=[self.pk])
+
+    @property
+    def team_label(self):
+        return self.get_team_display() if self.team else "iNES Lab"
 
     @property
     def thumbnail(self):
@@ -76,3 +88,7 @@ class PostAttachment(models.Model):
     @property
     def display_name(self):
         return self.label or self.file.name.rsplit("/", 1)[-1]
+
+    @property
+    def file_type(self):
+        return self.file.name.rsplit(".", 1)[-1].upper() if "." in self.file.name else "FILE"

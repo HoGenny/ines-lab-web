@@ -1,0 +1,20 @@
+<article class="member-directory-row" id="{{ member.slug }}">
+  <div class="member-directory-photo">
+    {% if member.photo %}<img src="{{ member.photo.url }}" alt="{{ member.display_name }}">{% else %}<span>iNES</span>{% endif %}
+  </div>
+  <div class="member-directory-info">
+    <h3><span aria-hidden="true">›</span>{{ member.display_name }}</h3>
+    <dl>
+      {% if member.motto %}<div><dt>Motto</dt><dd>{{ member.motto }}</dd></div>{% endif %}
+      {% if member.public_email %}<div><dt>Email</dt><dd><a href="mailto:{{ member.public_email }}">{{ member.public_email }}</a></dd></div>{% endif %}
+      {% if alumni %}
+        {% if member.current_position or member.department %}<div><dt>Affiliation</dt><dd>{{ member.current_position|default:member.department }}</dd></div>{% endif %}
+        <div><dt>Degree</dt><dd>{{ member.get_role_display }}</dd></div>
+      {% else %}
+        {% if member.department %}<div><dt>Department</dt><dd>{{ member.department }}</dd></div>{% endif %}
+        <div><dt>Program</dt><dd>{{ member.get_role_display }}</dd></div>
+      {% endif %}
+    </dl>
+    {% include 'partials/_publication_history.html' with person=member %}
+  </div>
+</article>

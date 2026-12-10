@@ -1,19 +1,14 @@
-from django.db.models import Case, IntegerField, Prefetch, When
+from django.db.models import Case, IntegerField, Q, When
 from django.shortcuts import render
 
-from .models import Person, ProfileEntry
+from apps.core.models import Team
+from apps.research.models import Project
 
+from .models import Person
+from .services import attach_recent_publications
 
-# 목록에서는 대학원 과정을 한 묶음으로 보여 준다. 카드에 과정이 따로 표시된다.
-GROUP_LABELS = {
-    Person.Role.POSTDOC: "Researchers",
-    Person.Role.STAFF: "Staff",
-    Person.Role.PHD: "Graduate Students",
-    Person.Role.MS_PHD: "Graduate Students",
-    Person.Role.MS: "Graduate Students",
-    Person.Role.BS_MS: "Graduate Students",
-    Person.Role.UNDERGRAD: "Undergraduate Researchers",
-}
+SECTIONS = ["professor", "students", "alumni"]
+ADVISOR_ROLES = [Person.Role.PROFESSOR, Person.Role.CO_ADVISOR]
 
 
 def role_order():
@@ -23,36 +18,33 @@ def role_order():
     )
 
 
-def people_list(request):
-    current = (
-        Person.objects.filter(status=Person.Status.CURRENT)
-        .exclude(role=Person.Role.PROFESSOR)
-        .annotate(role_rank=role_order())
-        .order_by("role_rank", "order", "start_year", "name")
-    )
-    groups = []
-    for person in current:
-        label = GROUP_LABELS.get(person.role, person.get_role_display())
-        if not groups or groups[-1]["label"] != label:
-            groups.append({"label": label, "people": []})
-        groups[-1]["people"].append(person)
-    alumni = Person.objects.filter(status=Person.Status.ALUMNI).order_by("-end_year", "name")
-    context = {
-        "professor": Person.objects.filter(role=Person.Role.PROFESSOR, status=Person.Status.CURRENT).first(),
-        "groups": groups,
-        "alumni": alumni,
-    }
-    return render(request, "people/list.html", context)
+def members(request):
+    section = request.GET.get("section", "professor")
+    if section not in SECTIONS:
+        section = "professor"
+    team = request.GET.get("team", "all")
+    if team not in Team.values:
+        team = "all"
 
+    people = Person.objects.prefetch_related("entries").annotate(role_rank=role_order())
+    if team != "all":
+        # 팀이 비어 있는 사람(교수님 등)은 어느 팀에서나 보인다.
+        people = people.filter(Q(team=team) | Q(team=""))
 
-def professor(request):
-    person = (
-        Person.objects.filter(role=Person.Role.PROFESSOR)
-        .prefetch_related(Prefetch("entries", queryset=ProfileEntry.objects.order_by("order", "pk")))
-        .first()
-    )
-    entries = {}
-    if person:
-        for entry in person.entries.all():
-            entries.setdefault(entry.get_kind_display(), []).append(entry)
-    return render(request, "people/professor.html", {"person": person, "entries": entries})
+    context = {"members_section": section, "selected_team": team}
+    if section == "professor":
+        advisors = people.filter(role=Person.Role.PROFESSOR, status=Person.Status.CURRENT).order_by("order")
+        co_advisors = people.filter(role=Person.Role.CO_ADVISOR, status=Person.Status.CURRENT).order_by("order")
+        advisors = attach_recent_publications(advisors)
+        co_advisors = attach_recent_publications(co_advisors)
+        projects = Project.objects.all()
+        if team != "all":
+            projects = projects.filter(team=team)
+        context.update({"advisors": advisors, "co_advisors": co_advisors, "recent_projects": projects[:5]})
+    elif section == "students":
+        current = people.filter(status=Person.Status.CURRENT).exclude(role__in=ADVISOR_ROLES)
+        context["current_members"] = attach_recent_publications(current.order_by("role_rank", "order", "start_year", "name"))
+    else:
+        alumni = people.filter(status=Person.Status.ALUMNI).order_by("-end_year", "role_rank", "name")
+        context["alumni_members"] = attach_recent_publications(alumni)
+    return render(request, "people/members.html", context)

@@ -1,97 +1,177 @@
-{% extends "base.html" %}
-{% block title %}{{ lab.name }}{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+
 {% block content %}
-<section class="relative overflow-hidden bg-ink text-white">
-  {% if lab.hero_image %}<img src="{{ lab.hero_image.url }}" alt="" class="absolute inset-0 size-full object-cover opacity-35">{% else %}<div class="placeholder-art absolute inset-0 opacity-90"></div>{% endif %}
-  <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent"></div>
-  <div class="container-page relative pb-16 pt-24 sm:pb-20 sm:pt-36">
-    <p class="eyebrow text-brand-100!">{{ lab.university }}</p>
-    <h1 class="mt-4 max-w-3xl text-4xl font-bold leading-[1.15] tracking-tight sm:text-6xl">{{ lab.full_name }}</h1>
-    {% if lab.tagline %}<p class="mt-6 max-w-2xl text-lg leading-8 text-white/80">{{ lab.tagline }}</p>{% endif %}
-    <div class="mt-9 flex flex-wrap gap-3">
-      <a href="{% url 'research:index' %}" class="rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-brand-50">Explore research</a>
-      <a href="{% url 'people:list' %}" class="rounded-full border border-white/30 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">Meet the team</a>
+<section class="ines-hero">
+  <div class="ines-hero-inner">
+    <p class="ines-eyebrow">가천대학교</p>
+    <h1>지능형 나노바이오<br>전자 시스템 연구실</h1>
+    <p class="ines-hero-copy">나노바이오 소자, 임베디드 하드웨어, 인공지능의 접점에서 의료와 삶을 바꾸는 통합 기술을 연구합니다.</p>
+    <div class="ines-hero-actions">
+      <a href="#research">연구 분야 보기 <span aria-hidden="true">-&gt;</span></a>
+      <a class="ines-text-link" href="/about/">연구실 소개 <span aria-hidden="true">-&gt;</span></a>
     </div>
-    <dl class="mt-16 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/15 bg-white/15 sm:grid-cols-4">
-      <div class="bg-ink/70 px-5 py-4 backdrop-blur"><dt class="text-xs text-white/60">Members</dt><dd class="mt-1 text-2xl font-bold">{{ stats.members }}</dd></div>
-      <div class="bg-ink/70 px-5 py-4 backdrop-blur"><dt class="text-xs text-white/60">Ongoing projects</dt><dd class="mt-1 text-2xl font-bold">{{ stats.projects }}</dd></div>
-      <div class="bg-ink/70 px-5 py-4 backdrop-blur"><dt class="text-xs text-white/60">Publications</dt><dd class="mt-1 text-2xl font-bold">{{ stats.publications }}</dd></div>
-      <div class="bg-ink/70 px-5 py-4 backdrop-blur"><dt class="text-xs text-white/60">Alumni</dt><dd class="mt-1 text-2xl font-bold">{{ stats.alumni }}</dd></div>
-    </dl>
+  </div>
+  <a class="ines-scroll-cue" href="#about">아래로 살펴보기 <span aria-hidden="true">&#8595;</span></a>
+  <a class="ines-hero-credit" href="https://www.google.com/maps/place/%EA%B0%80%EC%B2%9C%EB%8C%80%ED%95%99%EA%B5%90+Ai+%EA%B3%B5%ED%95%99%EA%B4%80/" target="_blank" rel="noopener noreferrer">AI관 · IT융합대학 실제 외관 · Photo: Yeon Woo Kim</a>
+</section>
+
+<section class="ines-intro" id="about">
+  <div class="ines-wide-grid">
+    <div class="ines-section-label"><span>01</span> Welcome</div>
+    <div class="ines-intro-content">
+      <h2>iNES 연구실 방문을<br>환영합니다.</h2>
+      <p>iNES 연구실은 전자공학, 의생명 시스템, 인공지능 연구자가 함께합니다. 기초 연구를 의료와 더 넓은 분야에서 쓰이는 유용한 소자와 데이터 기반 시스템으로 발전시킵니다.</p>
+      <div class="ines-stat-row" aria-label="Laboratory statistics">
+        <div><strong>{{ counts.projects }}</strong><span>연구 과제</span></div>
+        <div><strong>{{ counts.publications }}</strong><span>논문</span></div>
+        <div><strong>{{ counts.notices }}</strong><span>공지</span></div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="container-page pt-24">
-  <div class="flex flex-wrap items-end justify-between gap-4">
-    <div><p class="eyebrow">Research</p><h2 class="section-title mt-3">What we work on</h2></div>
-    <a href="{% url 'research:index' %}" class="link-arrow">All research →</a>
+<section class="ines-research" id="research">
+  <div class="ines-research-intro">
+    <div class="ines-section-label"><span>02</span> 연구 분야</div>
+    <div class="ines-research-copy">
+      <p class="ines-eyebrow">Integrated Research</p>
+      <h2>생체 신호를 감지하고,<br>연결하고, 해석합니다.</h2>
+      <p>iNES는 소자, 시스템, 인공지능을 하나의 연구 흐름으로 연결합니다. 새로운 센서와 자극 기술을 실제 환경에서 작동하는 하드웨어로 구현하고, 수집한 데이터에서 의료적 의미를 발견합니다.</p>
+    </div>
   </div>
-  {% if areas %}
-  <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {% for area in areas %}
-    <a href="{{ area.get_absolute_url }}" class="group relative flex min-h-56 flex-col justify-end overflow-hidden rounded-2xl bg-ink p-6 text-white">
-      {% if area.image %}<img src="{{ area.image.url }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover opacity-60 transition duration-500 group-hover:scale-105 group-hover:opacity-50">{% else %}<div class="placeholder-art absolute inset-0"></div>{% endif %}
-      <div class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent"></div>
-      <div class="relative">
-        <p class="text-xs font-semibold uppercase tracking-[.16em] text-white/60">{{ area.get_team_display }}</p>
-        <h3 class="mt-2 text-xl font-bold leading-snug">{{ area.title }}</h3>
-        <p class="mt-2 line-clamp-2 text-sm leading-6 text-white/75">{{ area.summary }}</p>
+  <div class="ines-research-grid">
+    <article class="ines-research-item">
+      <div class="ines-research-meta"><span class="ines-index">01</span><span>Device</span></div>
+      <h3>나노바이오 소자</h3>
+      <p>차세대 헬스케어를 위한 생체 전자 인터페이스, 센싱 플랫폼, 집적회로를 연구합니다.</p>
+      <ul class="ines-research-keywords" aria-label="나노바이오 소자 핵심 주제">
+        <li>Bio-interface</li><li>Sensing</li><li>Stimulation</li>
+      </ul>
+    </article>
+    <article class="ines-research-item">
+      <div class="ines-research-meta"><span class="ines-index">02</span><span>System</span></div>
+      <h3>임베디드 하드웨어</h3>
+      <p>저전력 혼성 신호 시스템, 무선 텔레메트리, 견고한 소자 구현 기술을 개발합니다.</p>
+      <ul class="ines-research-keywords" aria-label="임베디드 하드웨어 핵심 주제">
+        <li>Mixed-signal</li><li>Wireless</li><li>Low-power</li>
+      </ul>
+    </article>
+    <article class="ines-research-item">
+      <div class="ines-research-meta"><span class="ines-index">03</span><span>Intelligence</span></div>
+      <h3>의생명 인공지능</h3>
+      <p>의생명 데이터, 진단, 적응형 헬스케어 시스템을 위한 인공지능을 연구합니다.</p>
+      <ul class="ines-research-keywords" aria-label="의생명 인공지능 핵심 주제">
+        <li>Vision</li><li>Biomarker</li><li>Decision</li>
+      </ul>
+    </article>
+  </div>
+  <div class="ines-research-synthesis" aria-label="iNES 통합 연구 흐름">
+    <span>Sense</span><b aria-hidden="true">+</b><span>Connect</span><b aria-hidden="true">+</b><span>Interpret</span>
+    <p>기초 기술을 임상과 일상에 닿는 통합 헬스케어 시스템으로 발전시킵니다.</p>
+  </div>
+</section>
+
+<section class="ines-dark-panel" id="projects">
+  <div class="ines-dark-inner">
+    <div class="ines-panel-head">
+      <div>
+        <p class="ines-eyebrow">주요 연구</p>
+        <h2>최근 연구 과제</h2>
       </div>
+      <a href="/projects/?team=all">전체 과제 보기 <span aria-hidden="true">-&gt;</span></a>
+    </div>
+    {% if latest_projects %}
+    <div class="ines-project-grid">
+      {% for project in latest_projects|slice:":3" %}
+        <a class="ines-project-card" href="{{ project.get_absolute_url }}">
+          <div class="ines-project-brand-stage ines-project-brand-stage--{{ project.branding.tone }}">
+            <div class="ines-project-brand-lockup">
+            {% if project.branding.logo_url %}
+              <img src="{{ project.branding.logo_url }}" alt="{{ project.branding.descriptor }} 로고" loading="lazy" decoding="async">
+            {% else %}
+              <strong>{{ project.branding.name }}</strong>
+              <small>{{ project.branding.descriptor }}</small>
+            {% endif %}
+            </div>
+            <span class="ines-project-brand-label">{{ project.branding.label }}</span>
+          </div>
+          <div class="ines-project-card-content">
+            <div class="ines-project-card-top">
+              <span>{{ project.get_team_display }} Research</span>
+              <time>{% if project.is_ongoing %}Ongoing{% elif project.end_date %}{{ project.end_date|date:"Y" }}{% else %}Research Project{% endif %}</time>
+            </div>
+            <div class="ines-project-card-copy">
+              <h3>{{ project.title }}</h3>
+              <p class="ines-project-summary">{{ project.summary|default:project.description|default:"iNES 연구실의 연구 과제입니다."|striptags|truncatechars:130 }}</p>
+              <span class="ines-card-link">과제 살펴보기 <b aria-hidden="true">-&gt;</b></span>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="ines-empty">등록된 연구 과제가 없습니다.</div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="ines-resources" id="papers">
+  <div class="ines-resource-column">
+    <div class="ines-section-head">
+      <div>
+        <p class="ines-eyebrow">Research Output</p>
+        <h2>Publications</h2>
+      </div>
+      <a href="/publications/" class="ines-more-link">View More <span aria-hidden="true">-&gt;</span></a>
+    </div>
+    <div class="ines-paper-list">
+      {% for publication in latest_publications %}
+      <a href="{{ publication.link|default:'/publications/' }}" class="ines-paper-item"{% if publication.link %} target="_blank" rel="noopener noreferrer"{% endif %}>
+        <time><strong>{{ publication.published|date:"d" }}</strong>{{ publication.published|date:"Y.m" }}</time>
+        <span>
+          <b>{{ publication.title|truncatechars:82 }}</b>
+          <small>{{ publication.authors|truncatechars:100 }}</small>
+          <em>{{ publication.link_label }}</em>
+        </span>
+        <i aria-hidden="true">-&gt;</i>
+      </a>
+      {% empty %}
+      <div class="ines-empty ines-empty-light">등록된 논문이 없습니다.</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="ines-resource-column ines-team-links">
+    <div class="ines-section-head">
+      <div>
+        <p class="ines-eyebrow">Explore</p>
+        <h2>Our Teams</h2>
+      </div>
+    </div>
+    <a href="/members/?section=students&amp;team=hw"><span>Hardware Team</span><i aria-hidden="true">-&gt;</i></a>
+    <a href="/members/?section=students&amp;team=ai"><span>AI Team</span><i aria-hidden="true">-&gt;</i></a>
+    <a href="/contact/"><span>Contact Us</span><i aria-hidden="true">-&gt;</i></a>
+  </div>
+</section>
+
+<section class="ines-news" id="news">
+  <div class="ines-section-head">
+    <div class="ines-section-label"><span>03</span> 소식과 공지</div>
+    <a href="{% url 'notice_list' %}" class="ines-more-link">전체 소식 보기 <span aria-hidden="true">-&gt;</span></a>
+  </div>
+  {% if latest_notices %}
+  <div class="ines-news-list">
+    {% for notice in latest_notices|slice:":4" %}
+    <a href="{% url 'notice_detail' notice.pk %}" class="ines-news-item">
+      <time>{{ notice.date|date:"Y.m.d" }}</time>
+      <span>{{ notice.team_label }}</span>
+      <h3>{{ notice.title }}</h3>
+      <b aria-hidden="true">-&gt;</b>
     </a>
     {% endfor %}
   </div>
-  {% else %}<div class="mt-10">{% include "partials/empty.html" %}</div>{% endif %}
-</section>
-
-{% if projects %}
-<section class="container-page pt-24">
-  <div class="flex flex-wrap items-end justify-between gap-4">
-    <div><p class="eyebrow">Projects</p><h2 class="section-title mt-3">Ongoing projects</h2></div>
-    <a href="{% url 'research:index' %}?status=ongoing" class="link-arrow">All projects →</a>
-  </div>
-  <div class="mt-10 grid gap-5 md:grid-cols-3">{% for project in projects %}{% include "partials/project_card.html" %}{% endfor %}</div>
-</section>
-{% endif %}
-
-<section class="container-page grid gap-16 pt-24 lg:grid-cols-[1.25fr_1fr]">
-  <div>
-    <div class="flex items-end justify-between gap-4">
-      <div><p class="eyebrow">News</p><h2 class="section-title mt-3">Latest news</h2></div>
-      <a href="{% url 'news:list' %}" class="link-arrow">All news →</a>
-    </div>
-    {% if posts %}
-    <div class="mt-10 grid gap-8 sm:grid-cols-2">{% for post in posts|slice:":2" %}{% include "partials/post_card.html" %}{% endfor %}</div>
-    {% else %}<div class="mt-10">{% include "partials/empty.html" %}</div>{% endif %}
-  </div>
-  <div>
-    <div class="flex items-end justify-between gap-4">
-      <div><p class="eyebrow">Publications</p><h2 class="section-title mt-3">Recent papers</h2></div>
-      <a href="{% url 'publications:list' %}" class="link-arrow">All →</a>
-    </div>
-    {% if publications %}
-    <ul class="mt-8 divide-y divide-line border-y border-line">
-      {% for pub in publications %}
-      <li class="py-4">
-        <p class="text-xs text-muted"><span class="font-semibold text-brand-600">{{ pub.get_kind_display }}</span> · {{ pub.published|date:"Y" }}</p>
-        <h3 class="mt-1 text-[15px] font-semibold leading-snug">{% if pub.link %}<a href="{{ pub.link }}" class="hover:text-brand-600" rel="noopener">{{ pub.title }}</a>{% else %}{{ pub.title }}{% endif %}</h3>
-        <p class="mt-1 truncate text-sm italic text-muted">{{ pub.venue }}</p>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}<div class="mt-8">{% include "partials/empty.html" %}</div>{% endif %}
-  </div>
-</section>
-
-<section class="container-page pt-24">
-  <div class="relative overflow-hidden rounded-3xl bg-brand-600 px-8 py-12 text-white sm:px-12 sm:py-14">
-    <div class="absolute -right-24 -top-24 size-72 rounded-full bg-white/10"></div>
-    <div class="relative grid items-center gap-8 md:grid-cols-[1fr_auto]">
-      <div>
-        <h2 class="text-2xl font-bold sm:text-3xl">Join iNES Lab</h2>
-        <p class="mt-3 max-w-2xl leading-7 text-white/80">{{ lab.recruiting|default:"We are looking for motivated graduate and undergraduate researchers. Feel free to reach out." }}</p>
-      </div>
-      <a href="{% url 'about' %}#contact" class="justify-self-start rounded-full bg-white px-5 py-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">Contact us</a>
-    </div>
-  </div>
+  {% else %}
+    <div class="ines-empty ines-empty-light">등록된 공지가 없습니다.</div>
+  {% endif %}
 </section>
 {% endblock %}

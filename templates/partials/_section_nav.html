@@ -1,0 +1,25 @@
+<nav class="{% if hero_tabs %}category-hero-tabs{% if '/projects/' in request.path or '/notices/' in request.path or '/awards/' in request.path or '/gallery/' in request.path %} category-hero-tabs-3{% else %} category-hero-tabs-2{% endif %}{% else %}section-local-nav{% endif %}" aria-label="현재 섹션 메뉴">
+  <div class="{% if hero_tabs %}category-hero-tabs-inner{% else %}section-local-inner{% endif %}">
+    {% if request.path == '/contact/' %}
+      <a href="/about/">Laboratory</a>
+      <a href="/contact/" class="is-current">Location</a>
+    {% elif '/publications/' in request.path %}
+      {% if hero_tabs %}
+        <a href="/publications/?section=papers&amp;team={{ selected_team|default:'all' }}"{% if publication_section == 'papers' %} class="is-current"{% endif %}>Papers</a>
+        <a href="/publications/?section=presentation&amp;team={{ selected_team|default:'all' }}"{% if publication_section == 'presentation' %} class="is-current"{% endif %}>Presentation</a>
+      {% else %}
+        <a href="/publications/?section={{ publication_section }}&amp;team=all"{% if selected_team == 'all' %} class="is-current"{% endif %}>All</a>
+        <a href="/publications/?section={{ publication_section }}&amp;team=hw"{% if selected_team == 'hw' %} class="is-current"{% endif %}>HW</a>
+        <a href="/publications/?section={{ publication_section }}&amp;team=ai"{% if selected_team == 'ai' %} class="is-current"{% endif %}>AI</a>
+      {% endif %}
+    {% elif '/projects/' in request.path %}
+      <a href="/projects/?team=all"{% if selected_team == 'all' %} class="is-current"{% endif %}>All</a>
+      <a href="/projects/?team=hw"{% if selected_team == 'hw' %} class="is-current"{% endif %}>HW</a>
+      <a href="/projects/?team=ai"{% if selected_team == 'ai' %} class="is-current"{% endif %}>AI</a>
+    {% elif '/notices/' in request.path or '/awards/' in request.path or '/gallery/' in request.path %}
+      <a href="/notices/"{% if '/notices/' in request.path %} class="is-current"{% endif %}>Notices</a>
+      <a href="/awards/"{% if '/awards/' in request.path %} class="is-current"{% endif %}>Awards</a>
+      <a href="/gallery/"{% if '/gallery/' in request.path %} class="is-current"{% endif %}>Gallery</a>
+    {% endif %}
+  </div>
+</nav>

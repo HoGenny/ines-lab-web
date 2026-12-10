@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-shell category-page news-category-page award-category-page">
+  {% include 'partials/_category_hero.html' %}
+
+  <section class="section-block">
+    {% if award_list %}
+      <div class="grid-3">
+        {% for award in award_list %}
+          <article class="surface-card" style="overflow: hidden;">
+            {% if award.thumbnail %}
+              <div class="media-frame media-card-top media-4x3">
+                <img class="media-cover award-certificate-image" src="{{ award.thumbnail.url }}" alt="{{ award.title }}">
+              </div>
+            {% else %}
+              <div class="media-frame media-card-top media-4x3">
+                <div class="media-empty">No image</div>
+              </div>
+            {% endif %}
+
+            <div class="card-pad">
+              <span class="chip">{{ award.team_label }}</span>
+              <h2 class="card-title">{{ award.title }}</h2>
+              <p class="card-text">{{ award.summary|default:award.body }}</p>
+
+              {% if award.people.all %}
+                <div class="chip-row" style="margin-top: 0.8rem;">
+                  {% for member in award.people.all %}
+                    <span class="member-chip">{{ member.display_name }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <ul class="meta-list" style="margin-top: 0.8rem;">
+                <li><strong>Date:</strong> {{ award.date|date:"Y-m-d" }}</li>
+                {% if award.link %}
+                  <li><a href="{{ award.link }}" target="_blank" rel="noreferrer">Open award link</a></li>
+                {% endif %}
+              </ul>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">No awards have been published yet.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

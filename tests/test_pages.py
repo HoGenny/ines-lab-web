@@ -1,10 +1,9 @@
 from datetime import date, timedelta
 
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase
-from django.urls import reverse
 
 from apps.core.validators import image_validators
 from apps.news.models import Post
@@ -12,20 +11,27 @@ from apps.people.models import Person
 from apps.publications.models import Publication
 from apps.research.models import Project
 
+PAGES = ["/", "/about/", "/contact/", "/members/", "/members/?section=students", "/members/?section=alumni",
+         "/publications/", "/publications/?section=presentation", "/projects/", "/notices/", "/awards/", "/gallery/"]
+
 
 class EmptySiteTests(TestCase):
     """내용이 하나도 없어도 모든 페이지가 열려야 한다."""
 
     def test_pages_open_without_content(self):
-        for name in ["home", "about", "people:list", "people:professor", "research:index",
-                     "publications:list", "news:list", "gallery"]:
-            with self.subTest(name=name):
-                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+        for url in PAGES:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_health_robots_sitemap(self):
         self.assertEqual(self.client.get("/health/").content, b"ok")
         self.assertContains(self.client.get("/robots.txt"), "Disallow: /admin/")
         self.assertEqual(self.client.get("/sitemap.xml").status_code, 200)
+
+    def test_bad_query_values_fall_back(self):
+        response = self.client.get("/members/?section=evil&team=zzz")
+        self.assertEqual(response.context["members_section"], "professor")
+        self.assertEqual(response.context["selected_team"], "all")
 
 
 class SeededSiteTests(TestCase):
@@ -34,44 +40,60 @@ class SeededSiteTests(TestCase):
         call_command("seed_demo", verbosity=0)
 
     def test_pages_render_with_content(self):
-        project = Project.objects.first()
-        post = Post.objects.first()
-        for url in ["/", "/about/", "/people/", "/people/professor/", "/research/", "/publications/",
-                    "/news/", "/gallery/", project.get_absolute_url(), post.get_absolute_url()]:
+        notice = Post.objects.filter(kind=Post.Kind.NOTICE).first()
+        for url in PAGES + [Project.objects.first().get_absolute_url(), notice.get_absolute_url()]:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
 
-    def test_people_grouped_by_role_and_alumni_separate(self):
-        response = self.client.get("/people/")
-        labels = [g["label"] for g in response.context["groups"]]
-        self.assertEqual(labels, ["Graduate Students", "Undergraduate Researchers"])
-        self.assertEqual(response.context["alumni"].count(), 2)
-        self.assertContains(response, "Alex Kim")  # 교수님은 위쪽에 따로
+    def test_members_sections(self):
+        professor = self.client.get("/members/")
+        self.assertEqual([p.name for p in professor.context["advisors"]], ["Alex Kim"])
+        self.assertEqual([p.name for p in professor.context["co_advisors"]], ["Chris Park"])
+        students = self.client.get("/members/?section=students").context["current_members"]
+        self.assertTrue(students)
+        self.assertTrue(all(p.status == "current" and p.role not in ("professor", "co_advisor") for p in students))
+        alumni = self.client.get("/members/?section=alumni").context["alumni_members"]
+        self.assertEqual({p.name for p in alumni}, {"Sujin Yoon", "Kevin Oh"})
 
-    def test_research_filters(self):
-        response = self.client.get("/research/?team=ai&status=ongoing")
-        projects = list(response.context["projects"])
-        self.assertTrue(projects)
-        self.assertTrue(all(p.team == "ai" and p.is_ongoing for p in projects))
-        finished = self.client.get("/research/?status=finished").context["projects"]
-        self.assertTrue(all(not p.is_ongoing for p in finished))
+    def test_members_team_filter(self):
+        students = self.client.get("/members/?section=students&team=ai").context["current_members"]
+        self.assertTrue(students)
+        self.assertTrue(all(p.team in ("ai", "") for p in students))
 
-    def test_publication_filters_and_search(self):
-        response = self.client.get("/publications/?kind=journal")
-        self.assertTrue(all(p.kind == "journal" for g in response.context["by_year"] for p in g["items"]))
-        response = self.client.get("/publications/?year=2025")
-        self.assertEqual([g["year"] for g in response.context["by_year"]], [2025])
-        response = self.client.get("/publications/?q=nanopore")
-        self.assertEqual(response.context["total"], 1)
+    def test_recent_publications_attached_to_members(self):
+        students = self.client.get("/members/?section=students").context["current_members"]
+        jiwoo = next(p for p in students if p.name == "Jiwoo Han")
+        self.assertTrue(jiwoo.recent_papers)
+        self.assertTrue(all(not p.is_presentation for p in jiwoo.recent_papers))
+        self.assertTrue(all(p.is_presentation for p in jiwoo.recent_presentations))
 
-    def test_unpublished_post_is_hidden(self):
+    def test_publication_sections(self):
+        papers = self.client.get("/publications/").context["publications_by_year"]
+        self.assertTrue(all(p.kind != "conference" for items in papers.values() for p in items))
+        talks = self.client.get("/publications/?section=presentation").context["publications_by_year"]
+        self.assertTrue(talks)
+        self.assertTrue(all(p.kind == "conference" for items in talks.values() for p in items))
+
+    def test_project_team_filter(self):
+        page = self.client.get("/projects/?team=ai").context["projects"]
+        self.assertTrue(all(p.team == "ai" for p in page))
+
+    def test_unpublished_notice_is_hidden(self):
         post = Post.objects.create(title="Draft", published=False)
-        self.assertEqual(self.client.get(post.get_absolute_url()).status_code, 404)
-        self.assertNotContains(self.client.get("/news/"), "Draft")
+        self.assertEqual(self.client.get(f"/notices/{post.pk}/").status_code, 404)
+        self.assertNotContains(self.client.get("/notices/"), "Draft")
 
-    def test_news_kind_filter(self):
-        response = self.client.get("/news/?kind=award")
-        self.assertTrue(all(p.kind == "award" for p in response.context["page"].object_list))
+    def test_award_is_not_a_notice(self):
+        award = Post.objects.filter(kind=Post.Kind.AWARD).first()
+        self.assertEqual(self.client.get(f"/notices/{award.pk}/").status_code, 404)
+        self.assertContains(self.client.get("/awards/"), award.title)
+
+    def test_notice_neighbors(self):
+        notices = list(Post.objects.filter(kind=Post.Kind.NOTICE).order_by("-date"))
+        newest, older = notices[0], notices[1]
+        response = self.client.get(f"/notices/{newest.pk}/")
+        self.assertEqual(response.context["prev_notice"], older)
+        self.assertIsNone(response.context["next_notice"])
 
 
 class AuthorMatchingTests(TestCase):
@@ -88,7 +110,7 @@ class AuthorMatchingTests(TestCase):
         self.assertEqual([a["person"] is not None for a in pub.author_list()], [False, True])
 
 
-class ProjectStatusTests(TestCase):
+class ProjectTests(TestCase):
     def test_ongoing_and_finished(self):
         today = date.today()
         a = Project.objects.create(title="Open", team="hw")
@@ -97,28 +119,23 @@ class ProjectStatusTests(TestCase):
         self.assertEqual(set(Project.objects.ongoing()), {a, b})
         self.assertEqual(set(Project.objects.finished()), {c})
 
-    def test_slug_is_unique(self):
-        a = Project.objects.create(title="Same title", team="hw")
-        b = Project.objects.create(title="Same title", team="hw")
-        self.assertNotEqual(a.slug, b.slug)
-        self.assertEqual(self.client.get(b.get_absolute_url()).status_code, 200)
-
-    def test_korean_title_slug(self):
-        project = Project.objects.create(title="인공 망막 칩", team="hw")
-        self.assertEqual(self.client.get(project.get_absolute_url()).status_code, 200)
+    def test_branding_without_agency(self):
+        project = Project.objects.create(title="No agency", team="ai")
+        self.assertEqual(project.branding["tone"], "pending")
+        self.assertEqual(project.branding["label"], "연구지원기관")
 
 
 class LegacyRedirectTests(TestCase):
-    def test_old_addresses_redirect_permanently(self):
+    def test_old_team_addresses_redirect_permanently(self):
         cases = {
-            "/members/": "/people/",
-            "/ai/members/": "/people/",
-            "/projects/12/": "/research/",
-            "/notices/3/": "/news/?kind=notice",
-            "/hw/awards/": "/news/?kind=award",
-            "/contact/": "/about/#contact",
-            "/ai/": "/",
-            "/hw/publications/": "/publications/",
+            "/ai/members/": "/members/?section=students&team=ai",
+            "/hw/members/alumni/": "/members/?section=alumni&team=hw",
+            "/ai/advisors/": "/members/?section=professor&team=all",
+            "/hw/projects/": "/projects/?team=hw",
+            "/hw/projects/12/": "/projects/12/",
+            "/ai/notices/3/": "/notices/3/",
+            "/ai/publications/CONF/": "/publications/?section=presentation&team=ai",
+            "/hw/publications/JOUR/": "/publications/?section=papers&team=hw",
         }
         for old, new in cases.items():
             with self.subTest(old=old):

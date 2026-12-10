@@ -21,6 +21,7 @@ class MaxFileSize:
         return isinstance(other, MaxFileSize) and other.megabytes == self.megabytes
 
 
+logo_validators = [FileExtensionValidator(IMAGE_EXTENSIONS + ["svg"]), MaxFileSize(2)]
 image_validators = [FileExtensionValidator(IMAGE_EXTENSIONS), MaxFileSize(10)]
 pdf_validators = [FileExtensionValidator(["pdf"]), MaxFileSize(20)]
 document_validators = [FileExtensionValidator(DOCUMENT_EXTENSIONS), MaxFileSize(20)]

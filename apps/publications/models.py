@@ -10,8 +10,12 @@ class Publication(models.Model):
     class Kind(models.TextChoices):
         JOURNAL = "journal", "Journal"
         CONFERENCE = "conference", "Conference"
+        SURVEY = "survey", "Survey"
         PATENT = "patent", "Patent"
         OTHER = "other", "Other"
+
+    # 목록의 Presentation 탭에 들어가는 종류. 나머지는 Papers 탭.
+    PRESENTATION_KINDS = [Kind.CONFERENCE]
 
     kind = models.CharField("구분", max_length=12, choices=Kind.choices, default=Kind.JOURNAL)
     team = models.CharField("팀", max_length=2, choices=Team.choices, blank=True)
@@ -49,7 +53,19 @@ class Publication(models.Model):
 
     @property
     def link(self):
-        return self.url or self.doi_url
+        return self.url or self.doi_url or (self.pdf.url if self.pdf else "")
+
+    @property
+    def link_label(self):
+        if self.doi:
+            return "DOI"
+        if self.pdf and not self.url:
+            return "PDF"
+        return "Link" if self.url else "Publications"
+
+    @property
+    def is_presentation(self):
+        return self.kind in self.PRESENTATION_KINDS
 
     def author_list(self, people=None):
         """저자 목록. 연구실 구성원이면 해당 Person을 함께 돌려준다."""

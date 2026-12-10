@@ -2,7 +2,6 @@
 __pycache__/
 *.pyc
 .DS_Store
-node_modules/
 
 # 로컬 DB와 업로드 파일, 운영 데이터
 db.sqlite3
@@ -11,8 +10,5 @@ media/
 data/
 certs/
 staticfiles/
-
-# Tailwind 결과물은 빌드할 때 만든다
-static/css/site.css
 
 .env
