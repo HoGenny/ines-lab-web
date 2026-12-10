@@ -100,4 +100,4 @@ python manage.py import_legacy --db /path/to/old/db.sqlite3 --files /path/to/old
 
 ## 사진 출처
 
-- Publications 표지: 가천관과 조형물, 사진 가천 / [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gachon.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (크기 조정). 화면에도 출처를 표시합니다.
+- Publications 표지: 가천관과 조형물, 사진 가천 / [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gachon.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (크기 조정). 출처는 Publications 페이지 맨 아래에도 표시합니다.

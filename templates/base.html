@@ -115,7 +115,12 @@
           </ul>
         </div>
       </div>
-      <div class="footer-meta">&copy; {% now "Y" %} iNES Laboratory, Gachon University</div>
+      <div class="footer-meta">
+        &copy; {% now "Y" %} iNES Laboratory, Gachon University
+        {% if '/publications/' in request.path %}
+        <span class="footer-credit">· 표지 사진: <a href="https://commons.wikimedia.org/wiki/File:Gachon.jpg" target="_blank" rel="noopener noreferrer">가천 / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></span>
+        {% endif %}
+      </div>
     </div>
   </footer>
 

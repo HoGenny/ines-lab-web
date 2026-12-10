@@ -1633,6 +1633,8 @@ h2,
 .site-footer a,
 .footer-meta { color: #91a0b1; }
 .footer-meta { border-top-color: rgba(255,255,255,.12); }
+.footer-credit { font-size: .92em; }
+.footer-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 .home-site-header .header-shell { width: min(1180px, calc(100% - 4rem)); }
 .home-site-header .navbar { min-height: 96px; padding: 0; border-bottom: 1px solid rgba(255,255,255,.2); }
@@ -2625,17 +2627,6 @@ h2,
 .category-hero-projects { background-image: url("../images/home2.jpeg"); }
 .category-hero-publications { background-image: url("../images/home.jpeg"); }
 
-/* 위키미디어 공용 사진의 저작자 표시 (CC BY-SA) */
-.category-hero-credit {
-  position: absolute;
-  z-index: 2;
-  top: 10px;
-  right: 14px;
-  font-size: 11px;
-  color: rgba(255,255,255,.62);
-}
-.category-hero-credit:hover { color: #fff; text-decoration: underline; }
-@media (max-width: 767px) { .category-hero-credit { top: auto; bottom: 6px; right: 10px; font-size: 9px; } }
 .category-hero-news { background-image: url("../images/home3.jpeg"); }
 .category-hero-research { background-image: url("../images/research_topic/web1.jpg"); }
 
