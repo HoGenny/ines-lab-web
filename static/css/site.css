@@ -3265,6 +3265,28 @@ h2,
 .about-outline-link { display: flex; width: max-content; align-items: center; gap: 2.5rem; margin-top: 2rem; padding: 1rem 1.3rem; border: 1px solid #aebac6; color: #17354f; font-weight: 700; text-decoration: none; }
 .about-outline-link:hover { border-color: #0b3d72; background: #0b3d72; color: #fff; text-decoration: none; }
 
+/* Laboratory 본문: 소제목 + 연구 주제 목록 */
+.about-block { padding-top: 5rem; }
+.about-introduction p,
+.about-block p,
+.about-history li span { word-break: keep-all; overflow-wrap: break-word; }
+.about-block-title { margin: 0 0 1.6rem; color: #0d1116; font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 800; letter-spacing: -.02em; }
+.about-block .about-feature-grid { padding-top: 0; }
+.about-topics { border-top: 2px solid #252c34; }
+.about-topic { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 1rem 3rem; padding: 2rem 0; border-bottom: 1px solid #d8dde3; }
+.about-topic h4 { margin: 0; color: #0a3c73; font-size: 1.25rem; font-weight: 800; line-height: 1.5; word-break: keep-all; }
+.about-topic p { max-width: 780px; margin: 0; color: #4a535d; font-size: 1rem; line-height: 1.9; }
+.about-topic a,
+.about-feature a { display: inline-block; margin-top: .9rem; color: #0b477f; font-size: .92rem; font-weight: 700; }
+.about-history ol { margin: 1.5rem 0 0; padding: 0; border-top: 1px solid #d8dde3; list-style: none; }
+.about-history li { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 1rem; padding: .8rem 0; border-bottom: 1px solid #e7eaee; font-size: .92rem; line-height: 1.6; }
+.about-history li strong { color: #0a3c73; font-weight: 700; }
+.about-history li span { color: #4a535d; }
+.about-join { margin-top: 4rem; padding: 2rem; background: #f3f6f9; }
+.about-join p { margin: 0; color: #202a34; font-size: 1.05rem; font-weight: 600; line-height: 1.7; }
+.about-join .about-outline-link { margin-top: 1.2rem; background: #fff; }
+.about-join .about-outline-link:hover { background: #0b3d72; }
+
 .about-facility-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; padding-top: 3.5rem; }
 .about-facility-grid article { border: 1px solid #d8dde3; }
 .about-facility-grid img { width: 100%; height: 220px; object-fit: cover; border-bottom: 1px solid #d8dde3; }
@@ -3305,6 +3327,8 @@ h2,
   .about-feature img,
   .about-feature-wide img { height: 230px; }
   .about-facility-grid { padding-top: 2.5rem; }
+  .about-block { padding-top: 3.5rem; }
+  .about-topic { grid-template-columns: 1fr; padding: 1.6rem 0; }
   .contact-content { padding-top: 4.5rem; }
   .contact-panel { padding: 1.2rem; }
 }
