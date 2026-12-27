@@ -4,6 +4,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from apps.news.models import Post
+from apps.people.models import Person
 from apps.publications.models import Publication
 from apps.research.models import Project
 
@@ -19,8 +20,9 @@ def home(request):
     context = {
         "counts": {
             "projects": projects.count(),
-            "publications": Publication.objects.count(),
-            "notices": notices.count(),
+            # Publications > Papers 화면의 건수와 같도록 학회 발표는 세지 않는다.
+            "papers": Publication.objects.papers().count(),
+            "members": Person.objects.filter(status=Person.Status.CURRENT).count(),
         },
         "latest_projects": latest_projects,
         "latest_publications": Publication.objects.all()[:3],

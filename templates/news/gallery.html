@@ -13,7 +13,7 @@
               {% if photo.thumbnail %}
                 <img class="media-cover" src="{{ photo.thumbnail.url }}" alt="{{ photo.title }}">
               {% else %}
-                <div class="media-empty">No image</div>
+                <div class="media-empty">이미지 없음</div>
               {% endif %}
             </div>
             <div class="card-pad">
@@ -21,7 +21,7 @@
               <h2 class="card-title">{{ photo.title }}</h2>
               {% if photo.summary or photo.body %}<p class="card-text">{{ photo.summary|default:photo.body }}</p>{% endif %}
               <ul class="meta-list" style="margin-top: 0.7rem;">
-                <li><strong>Date:</strong> {{ photo.date|date:"Y-m-d" }}</li>
+                <li>{{ photo.date|date:"Y.m.d" }}</li>
               </ul>
             </div>
           </article>

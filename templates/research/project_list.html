@@ -4,11 +4,11 @@
 {% block content %}
 <div class="page-shell category-page project-category-page">
   {% include 'partials/_category_hero.html' %}
+  {% include 'partials/_section_nav.html' %}
 
   <section class="section-block">
-    <div class="publication-summary">
-      <p><strong>{{ project_count }}</strong> projects</p>
-      <span>PROJECTS · {{ selected_team|upper }}</span>
+    <div class="publication-toolbar">
+      <p>전체 <strong>{{ project_count }}</strong>건</p>
     </div>
 
     {% if projects %}
@@ -37,11 +37,11 @@
               {% endif %}
 
               <ul class="meta-list" style="margin-top: 0.8rem;">
-                <li><strong>Status:</strong> {% if project.is_ongoing %}Ongoing{% else %}Completed{% endif %}</li>
+                <li><strong>상태</strong> {% if project.is_ongoing %}진행 중{% else %}종료{% endif %}</li>
                 <li>
-                  <strong>Duration:</strong>
-                  {% if project.start_date %}{{ project.start_date|date:"Y-m-d" }}{% else %}TBD{% endif %}
-                  - {% if project.end_date %}{{ project.end_date|date:"Y-m-d" }}{% else %}TBD{% endif %}
+                  <strong>기간</strong>
+                  {% if project.start_date %}{{ project.start_date|date:"Y.m.d" }}{% else %}미정{% endif %}
+                  – {% if project.end_date %}{{ project.end_date|date:"Y.m.d" }}{% else %}미정{% endif %}
                 </li>
               </ul>
             </div>
@@ -49,17 +49,18 @@
         {% endfor %}
       </div>
     {% else %}
-      <div class="empty-state">No projects are available.</div>
+      <div class="empty-state">등록된 연구 과제가 없습니다.</div>
     {% endif %}
   </section>
 
+  {% if projects.has_other_pages %}
   <div class="pagination-shell">
-    <nav aria-label="Project pages">
+    <nav aria-label="연구 과제 페이지">
       <ul class="pagination">
         {% if projects.has_previous %}
-          <li class="page-item"><a class="page-link" href="?team={{ selected_team }}&amp;page={{ projects.previous_page_number }}">Prev</a></li>
+          <li class="page-item"><a class="page-link" href="?team={{ selected_team }}&amp;page={{ projects.previous_page_number }}">이전</a></li>
         {% else %}
-          <li class="page-item disabled"><span class="page-link">Prev</span></li>
+          <li class="page-item disabled"><span class="page-link">이전</span></li>
         {% endif %}
 
         {% for num in projects.paginator.page_range %}
@@ -71,12 +72,13 @@
         {% endfor %}
 
         {% if projects.has_next %}
-          <li class="page-item"><a class="page-link" href="?team={{ selected_team }}&amp;page={{ projects.next_page_number }}">Next</a></li>
+          <li class="page-item"><a class="page-link" href="?team={{ selected_team }}&amp;page={{ projects.next_page_number }}">다음</a></li>
         {% else %}
-          <li class="page-item disabled"><span class="page-link">Next</span></li>
+          <li class="page-item disabled"><span class="page-link">다음</span></li>
         {% endif %}
       </ul>
     </nav>
   </div>
+  {% endif %}
 </div>
 {% endblock %}

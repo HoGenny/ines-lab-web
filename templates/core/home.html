@@ -8,24 +8,23 @@
     <h1>지능형 나노바이오<br>전자 시스템 연구실</h1>
     <p class="ines-hero-copy">나노바이오 소자, 임베디드 하드웨어, 인공지능의 접점에서 의료와 삶을 바꾸는 통합 기술을 연구합니다.</p>
     <div class="ines-hero-actions">
-      <a href="#research">연구 분야 보기 <span aria-hidden="true">-&gt;</span></a>
-      <a class="ines-text-link" href="/about/">연구실 소개 <span aria-hidden="true">-&gt;</span></a>
+      <a href="#research">연구 분야 보기 <span aria-hidden="true">→</span></a>
+      <a class="ines-text-link" href="/about/">연구실 소개 <span aria-hidden="true">→</span></a>
     </div>
   </div>
-  <a class="ines-scroll-cue" href="#about">아래로 살펴보기 <span aria-hidden="true">&#8595;</span></a>
   <a class="ines-hero-credit" href="https://www.google.com/maps/place/%EA%B0%80%EC%B2%9C%EB%8C%80%ED%95%99%EA%B5%90+Ai+%EA%B3%B5%ED%95%99%EA%B4%80/" target="_blank" rel="noopener noreferrer">AI관 · IT융합대학 실제 외관 · Photo: Yeon Woo Kim</a>
 </section>
 
 <section class="ines-intro" id="about">
   <div class="ines-wide-grid">
-    <div class="ines-section-label"><span>01</span> Welcome</div>
+    <div class="ines-section-label">연구실 소개</div>
     <div class="ines-intro-content">
       <h2>iNES 연구실 방문을<br>환영합니다.</h2>
       <p>iNES 연구실은 전자공학, 의생명 시스템, 인공지능 연구자가 함께합니다. 기초 연구를 의료와 더 넓은 분야에서 쓰이는 유용한 소자와 데이터 기반 시스템으로 발전시킵니다.</p>
-      <div class="ines-stat-row" aria-label="Laboratory statistics">
+      <div class="ines-stat-row" aria-label="연구실 현황">
         <div><strong>{{ counts.projects }}</strong><span>연구 과제</span></div>
-        <div><strong>{{ counts.publications }}</strong><span>논문</span></div>
-        <div><strong>{{ counts.notices }}</strong><span>공지</span></div>
+        <div><strong>{{ counts.papers }}</strong><span>논문</span></div>
+        <div><strong>{{ counts.members }}</strong><span>구성원</span></div>
       </div>
     </div>
   </div>
@@ -33,9 +32,8 @@
 
 <section class="ines-research" id="research">
   <div class="ines-research-intro">
-    <div class="ines-section-label"><span>02</span> 연구 분야</div>
+    <div class="ines-section-label">연구 분야</div>
     <div class="ines-research-copy">
-      <p class="ines-eyebrow">Integrated Research</p>
       <h2>생체 신호를 감지하고,<br>연결하고, 해석합니다.</h2>
       <p>iNES는 소자, 시스템, 인공지능을 하나의 연구 흐름으로 연결합니다. 새로운 센서와 자극 기술을 실제 환경에서 작동하는 하드웨어로 구현하고, 수집한 데이터에서 의료적 의미를 발견합니다.</p>
     </div>
@@ -79,7 +77,7 @@
         <p class="ines-eyebrow">주요 연구</p>
         <h2>최근 연구 과제</h2>
       </div>
-      <a href="/projects/?team=all">전체 과제 보기 <span aria-hidden="true">-&gt;</span></a>
+      <a href="/projects/?team=all">전체 과제 보기 <span aria-hidden="true">→</span></a>
     </div>
     {% if latest_projects %}
     <div class="ines-project-grid">
@@ -98,13 +96,13 @@
           </div>
           <div class="ines-project-card-content">
             <div class="ines-project-card-top">
-              <span>{{ project.get_team_display }} Research</span>
-              <time>{% if project.is_ongoing %}Ongoing{% elif project.end_date %}{{ project.end_date|date:"Y" }}{% else %}Research Project{% endif %}</time>
+              <span>{{ project.get_team_display }} 연구</span>
+              <time>{% if project.is_ongoing %}진행 중{% else %}{{ project.end_date|date:"Y" }} 종료{% endif %}</time>
             </div>
             <div class="ines-project-card-copy">
               <h3>{{ project.title }}</h3>
               <p class="ines-project-summary">{{ project.summary|default:project.description|default:"iNES 연구실의 연구 과제입니다."|striptags|truncatechars:130 }}</p>
-              <span class="ines-card-link">과제 살펴보기 <b aria-hidden="true">-&gt;</b></span>
+              <span class="ines-card-link">과제 살펴보기 <b aria-hidden="true">→</b></span>
             </div>
           </div>
         </a>
@@ -120,10 +118,10 @@
   <div class="ines-resource-column">
     <div class="ines-section-head">
       <div>
-        <p class="ines-eyebrow">Research Output</p>
-        <h2>Publications</h2>
+        <p class="ines-eyebrow">연구 성과</p>
+        <h2>최근 논문·발표</h2>
       </div>
-      <a href="/publications/" class="ines-more-link">View More <span aria-hidden="true">-&gt;</span></a>
+      <a href="/publications/" class="ines-more-link">전체 논문 보기 <span aria-hidden="true">→</span></a>
     </div>
     <div class="ines-paper-list">
       {% for publication in latest_publications %}
@@ -134,7 +132,7 @@
           <small>{{ publication.authors|truncatechars:100 }}</small>
           <em>{{ publication.link_label }}</em>
         </span>
-        <i aria-hidden="true">-&gt;</i>
+        <i aria-hidden="true">→</i>
       </a>
       {% empty %}
       <div class="ines-empty ines-empty-light">등록된 논문이 없습니다.</div>
@@ -144,20 +142,23 @@
   <div class="ines-resource-column ines-team-links">
     <div class="ines-section-head">
       <div>
-        <p class="ines-eyebrow">Explore</p>
-        <h2>Our Teams</h2>
+        <p class="ines-eyebrow">둘러보기</p>
+        <h2>연구팀</h2>
       </div>
     </div>
-    <a href="/members/?section=students&amp;team=hw"><span>Hardware Team</span><i aria-hidden="true">-&gt;</i></a>
-    <a href="/members/?section=students&amp;team=ai"><span>AI Team</span><i aria-hidden="true">-&gt;</i></a>
-    <a href="/contact/"><span>Contact Us</span><i aria-hidden="true">-&gt;</i></a>
+    <a href="/members/?section=students&amp;team=hw"><span>Hardware Team</span><i aria-hidden="true">→</i></a>
+    <a href="/members/?section=students&amp;team=ai"><span>AI Team</span><i aria-hidden="true">→</i></a>
+    <a href="/contact/"><span>오시는 길</span><i aria-hidden="true">→</i></a>
   </div>
 </section>
 
 <section class="ines-news" id="news">
   <div class="ines-section-head">
-    <div class="ines-section-label"><span>03</span> 소식과 공지</div>
-    <a href="{% url 'notice_list' %}" class="ines-more-link">전체 소식 보기 <span aria-hidden="true">-&gt;</span></a>
+    <div>
+      <p class="ines-eyebrow">연구실 소식</p>
+      <h2>소식과 공지</h2>
+    </div>
+    <a href="{% url 'notice_list' %}" class="ines-more-link">전체 소식 보기 <span aria-hidden="true">→</span></a>
   </div>
   {% if latest_notices %}
   <div class="ines-news-list">
@@ -166,7 +167,7 @@
       <time>{{ notice.date|date:"Y.m.d" }}</time>
       <span>{{ notice.team_label }}</span>
       <h3>{{ notice.title }}</h3>
-      <b aria-hidden="true">-&gt;</b>
+      <b aria-hidden="true">→</b>
     </a>
     {% endfor %}
   </div>

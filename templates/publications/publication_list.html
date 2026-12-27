@@ -1,5 +1,4 @@
 {% extends 'base.html' %}
-{% load i18n %}
 
 {% block content %}
 <div class="page-shell category-page publication-category-page">
@@ -7,40 +6,40 @@
   {% include 'partials/_section_nav.html' %}
 
   <section class="section-block publication-directory">
-    <div class="publication-summary">
-      <p><strong>{{ publication_count }}</strong> records</p>
-      <span>{% if publication_section == 'presentation' %}Presentation{% else %}Papers{% endif %} · {{ selected_team|upper }}</span>
+    <div class="publication-toolbar">
+      <p>{% if search %}“{{ search }}” 검색 결과 {% else %}전체 {% endif %}<strong>{{ publication_count }}</strong>건</p>
+      <form class="publication-search" method="get" role="search">
+        <input type="hidden" name="section" value="{{ publication_section }}">
+        <input type="hidden" name="team" value="{{ selected_team }}">
+        <input type="search" name="q" value="{{ search }}" maxlength="100" placeholder="제목, 저자, 학술지 검색" aria-label="논문 검색">
+        <button type="submit">검색</button>
+        {% if search %}<a href="{% querystring q=None %}">초기화</a>{% endif %}
+      </form>
     </div>
 
-    {% if publications_by_year %}
-      {% for year, publications in publications_by_year.items %}
-        <article class="surface-card card-pad publication-year-group">
-          <h2 class="section-heading with-line">{{ year }}</h2>
-          <div class="grid-2">
-            {% for pub in publications %}
-              <article class="surface-card card-pad publication-row">
-                <div class="publication-team-mark publication-team-{{ pub.team|default:'lab' }}">{{ pub.get_team_display|default:"iNES" }}</div>
-                <div class="publication-row-body">
-                  <p class="publication-kind">{{ pub.get_kind_display }}{% if pub.venue %} · {{ pub.venue }}{% endif %}{% if pub.domestic %} · 국내{% endif %}</p>
-                  <h3 class="card-title">{{ pub.title }}</h3>
-                  {% if pub.authors %}<p class="card-text">{{ pub.authors|linebreaksbr }}</p>{% endif %}
-                  <ul class="meta-list">
-                    <li><strong>Date:</strong> {% language "en" %}{{ pub.published|date:"F Y" }}{% endlanguage %}</li>
-                  </ul>
-                </div>
-                <div class="chip-row publication-links">
-                  {% if pub.doi %}<a class="button-ghost" href="{{ pub.doi_url }}" target="_blank" rel="noreferrer">DOI</a>{% endif %}
-                  {% if pub.url %}<a class="button-primary" href="{{ pub.url }}" target="_blank" rel="noreferrer">Link</a>{% endif %}
-                  {% if pub.pdf %}<a class="button-primary" href="{{ pub.pdf.url }}" target="_blank" rel="noreferrer">PDF</a>{% endif %}
-                </div>
-              </article>
-            {% endfor %}
-          </div>
-        </article>
-      {% endfor %}
-    {% else %}
-      <div class="empty-state">No publication records are available.</div>
-    {% endif %}
+    {% for year, publications in publications_by_year.items %}
+      {# 검색 중이면 모두 펼치고, 아니면 최근 2개 연도만 펼친다. #}
+      <details class="publication-year-group"{% if search or forloop.counter <= 2 %} open{% endif %}>
+        <summary><h2>{{ year }}</h2><span>{{ publications|length }}건</span></summary>
+        {% for pub in publications %}
+          <article class="publication-row">
+            <div class="publication-team-mark publication-team-{{ pub.team|default:'lab' }}">{{ pub.get_team_display|default:"iNES" }}</div>
+            <div class="publication-row-body">
+              <p class="publication-kind">{{ pub.get_kind_display }}{% if pub.venue %} · {{ pub.venue }}{% endif %}{% if pub.domestic %} · 국내{% endif %} · {{ pub.published|date:"Y.m" }}</p>
+              <h3 class="card-title">{{ pub.title }}</h3>
+              {% if pub.authors %}<p class="card-text">{{ pub.authors|linebreaksbr }}</p>{% endif %}
+            </div>
+            <div class="chip-row publication-links">
+              {% if pub.doi %}<a class="button-ghost" href="{{ pub.doi_url }}" target="_blank" rel="noreferrer">DOI ↗</a>{% endif %}
+              {% if pub.url %}<a class="button-ghost" href="{{ pub.url }}" target="_blank" rel="noreferrer">링크 ↗</a>{% endif %}
+              {% if pub.pdf %}<a class="button-ghost" href="{{ pub.pdf.url }}" target="_blank" rel="noreferrer">PDF ↗</a>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </details>
+    {% empty %}
+      <div class="empty-state">{% if search %}검색 결과가 없습니다.{% else %}등록된 자료가 없습니다.{% endif %}</div>
+    {% endfor %}
   </section>
 </div>
 {% endblock %}

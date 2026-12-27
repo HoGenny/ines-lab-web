@@ -30,9 +30,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .professor-contact span { min-width: 0; overflow-wrap: anywhere; }
 .professor-affiliation, .professor-contact { margin-left: 0; }
-.publication-team-mark { align-self: start; }
-.publication-category-page .publication-row > .publication-links { align-self: start; }
-.publication-kind { line-height: 1.6; }
 .footer-list { list-style: none; padding-left: 0; }
 .footer-list a { display: inline-block; padding: .2rem 0; }
 .empty-state { padding: 3rem 1.5rem; line-height: 1.7; color: #677583; background: #f8fafb; border: 1px solid #e2e7ec; }
@@ -70,11 +67,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .project-detail-intro { padding: 2.25rem 0; }
   .project-detail-layout { padding: 2.5rem 0; gap: 2rem; }
   .project-detail-heading h2 { font-size: clamp(1.8rem, 8vw, 2.4rem); }
-  .publication-category-page .grid-2 > .publication-row { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
-  .publication-category-page .publication-row > .publication-team-mark { grid-column: 1; grid-row: 1; width: auto; height: auto; min-width: 40px; justify-self: start; padding: .3rem .6rem; }
-  .publication-category-page .publication-row > .publication-row-body { grid-column: 1; grid-row: 2; }
-  .publication-category-page .publication-row > .publication-links { grid-column: 1; grid-row: 3; }
-  .publication-category-page .publication-year-group { margin-bottom: 2.5rem !important; }
   .publication-links a { min-height: 40px; min-width: 52px; }
   .site-footer { padding-top: 2.5rem; padding-bottom: 1.5rem; }
   .footer-grid { gap: 1.75rem; }

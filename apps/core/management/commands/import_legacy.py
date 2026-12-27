@@ -36,11 +36,11 @@ KIND = {"JOUR": Publication.Kind.JOURNAL, "CONF": Publication.Kind.CONFERENCE, "
 DOI_URL = re.compile(r"^https?://(?:dx\.)?doi\.org/(.+)$", re.IGNORECASE)
 HANGUL = re.compile(r"[가-힣]")
 
-# 예전 사이트 템플릿에 직접 적혀 있던 연구실 연락처. 비어 있을 때만 채운다.
+# 연구실 연락처. 예전 템플릿에 적혀 있던 주소·전화번호는 틀려서 바로잡은 값이다. 비어 있을 때만 채운다.
 LEGACY_CONTACT = {
     "name": "iNES 연구실",
-    "address": "경기 성남시 수정구 복정동 495,\n가천대학교 AI공학관 203호",
-    "phone": "(+82) 032-820-4253",
+    "address": "경기도 성남시 수정구 성남대로 1342,\n가천대학교 AI공학관 203호",
+    "phone": "031-750-2612",
     "fax": "(+82) 032-820-4449",
     "email": "jungsuk@gachon.ac.kr",
     "map_embed_url": (

@@ -27,7 +27,7 @@
 - **Home:** 연구 분야, 최근 연구 과제, 논문, 공지
 - **About:** 연구실 소개(Laboratory), 연락처와 지도(Location)
 - **Members:** Professor · Students · Alumni 탭, HW·AI 팀 필터. 구성원마다 최근 논문·발표를 저자 이름으로 찾아 자동 표시
-- **Publications:** Papers · Presentation 탭, 팀 필터, 연도별 목록
+- **Publications:** Papers · Presentation 탭, 팀 필터, 제목·저자·학술지 검색, 연도별로 접고 펼치는 목록
 - **Projects:** 지원 기관 로고·색상 카드, 팀 필터, 과제 상세
 - **News and Notices:** 공지 게시판(이전·다음 글, 사진, 첨부파일), 수상, 활동 사진
 - **관리자 페이지:** 한국어 항목명, 사진 미리보기, 순서·공개 여부를 목록에서 바로 수정

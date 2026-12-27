@@ -1,10 +1,13 @@
 from datetime import date, timedelta
+from importlib import import_module
 
+from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase
 
+from apps.core.models import LabInfo
 from apps.core.validators import image_validators
 from apps.news.models import Post
 from apps.people.models import Person
@@ -94,6 +97,64 @@ class SeededSiteTests(TestCase):
         response = self.client.get(f"/notices/{last.pk}/")
         self.assertEqual(response.context["prev_notice"], first)
         self.assertIsNone(response.context["next_notice"])
+
+
+class ConsistencyTests(TestCase):
+    """페이지마다 다른 정보가 보이지 않는지 확인한다."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_demo", verbosity=0)
+
+    def test_contact_is_the_same_everywhere(self):
+        lab = LabInfo.load()
+        lab.phone = "031-000-1234"
+        lab.save()
+        for url in ("/", "/contact/", "/members/"):
+            with self.subTest(url=url):
+                self.assertContains(self.client.get(url), 'href="tel:031-000-1234"')
+
+    def test_home_paper_count_matches_papers_page(self):
+        home = self.client.get("/").context["counts"]["papers"]
+        self.assertEqual(home, self.client.get("/publications/").context["publication_count"])
+        self.assertLess(home, Publication.objects.count())
+
+    def test_gallery_menu_appears_only_with_photos(self):
+        self.assertContains(self.client.get("/notices/"), 'href="/gallery/"')
+        Post.objects.filter(kind=Post.Kind.EVENT).update(published=False)
+        self.assertNotContains(self.client.get("/notices/"), 'href="/gallery/"')
+        self.assertEqual(self.client.get("/gallery/").status_code, 200)
+
+    def test_publication_search_keeps_filters(self):
+        response = self.client.get("/publications/?section=papers&team=hw&q=NANOPORE")
+        self.assertEqual(response.context["publication_count"], 1)
+        self.assertContains(response, "?section=papers&amp;team=ai&amp;q=NANOPORE")
+        self.assertContains(response, "?section=presentation&amp;team=hw&amp;q=NANOPORE")
+
+    def test_publication_search_without_result(self):
+        response = self.client.get("/publications/", {"q": "<b>없는 논문"})
+        self.assertContains(response, "검색 결과가 없습니다.")
+        self.assertNotContains(response, "<b>없는 논문")
+
+    def test_project_filter_is_only_on_the_list(self):
+        self.assertContains(self.client.get("/projects/?team=hw"), "section-local-nav")
+        detail = self.client.get(Project.objects.first().get_absolute_url())
+        self.assertNotContains(detail, "section-local-nav")
+
+
+class ContactCorrectionTests(TestCase):
+    migration = import_module("apps.core.migrations.0002_correct_contact")
+
+    def run_with_phone(self, phone):
+        lab = LabInfo.load()
+        lab.phone = phone
+        lab.save()
+        self.migration.correct_contact(apps, None)
+        return LabInfo.load().phone
+
+    def test_only_the_known_wrong_number_is_replaced(self):
+        self.assertEqual(self.run_with_phone("(+82) 032-820-4253"), "031-750-2612")
+        self.assertEqual(self.run_with_phone("031-111-2222"), "031-111-2222")
 
 
 class AuthorMatchingTests(TestCase):

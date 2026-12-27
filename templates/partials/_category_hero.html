@@ -9,5 +9,5 @@
       {% else %}Research{% endif %}
     </h1>
   </div>
-  {% include 'partials/_section_nav.html' with hero_tabs=True %}
+  {% if '/projects/' not in request.path %}{% include 'partials/_section_nav.html' with hero_tabs=True %}{% endif %}
 </section>

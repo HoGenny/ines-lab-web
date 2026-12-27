@@ -13,11 +13,11 @@ def publication_list(request):
     if team not in Team.values:
         team = "all"
 
-    items = Publication.objects.all()
-    if section == "presentation":
-        items = items.filter(kind__in=Publication.PRESENTATION_KINDS)
-    else:
-        items = items.exclude(kind__in=Publication.PRESENTATION_KINDS)
+    search = request.GET.get("q", "").strip()[:100]
+
+    items = Publication.objects.presentations() if section == "presentation" else Publication.objects.papers()
+    if search:
+        items = items.search(search)
     if team != "all":
         items = items.filter(team=team)
 
@@ -29,4 +29,5 @@ def publication_list(request):
         "publication_count": len(items),
         "publication_section": section,
         "selected_team": team,
+        "search": search,
     })

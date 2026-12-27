@@ -15,7 +15,7 @@
               </div>
             {% else %}
               <div class="media-frame media-card-top media-4x3">
-                <div class="media-empty">No image</div>
+                <div class="media-empty">이미지 없음</div>
               </div>
             {% endif %}
 
@@ -33,9 +33,9 @@
               {% endif %}
 
               <ul class="meta-list" style="margin-top: 0.8rem;">
-                <li><strong>Date:</strong> {{ award.date|date:"Y-m-d" }}</li>
+                <li>{{ award.date|date:"Y.m.d" }}</li>
                 {% if award.link %}
-                  <li><a href="{{ award.link }}" target="_blank" rel="noreferrer">Open award link</a></li>
+                  <li><a href="{{ award.link }}" target="_blank" rel="noreferrer">관련 링크 ↗</a></li>
                 {% endif %}
               </ul>
             </div>
@@ -43,7 +43,7 @@
         {% endfor %}
       </div>
     {% else %}
-      <div class="empty-state">No awards have been published yet.</div>
+      <div class="empty-state">등록된 수상 내역이 없습니다.</div>
     {% endif %}
   </section>
 </div>

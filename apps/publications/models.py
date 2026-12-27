@@ -8,13 +8,26 @@ from apps.people.models import Person, normalize_name
 from apps.research.models import Project, ResearchArea
 
 
+class PublicationQuerySet(models.QuerySet):
+    def presentations(self):
+        return self.filter(kind__in=Publication.PRESENTATION_KINDS)
+
+    def papers(self):
+        return self.exclude(kind__in=Publication.PRESENTATION_KINDS)
+
+    def search(self, text):
+        return self.filter(
+            models.Q(title__icontains=text) | models.Q(authors__icontains=text) | models.Q(venue__icontains=text)
+        )
+
+
 class Publication(models.Model):
     class Kind(models.TextChoices):
-        JOURNAL = "journal", "Journal"
-        CONFERENCE = "conference", "Conference"
-        SURVEY = "survey", "Survey"
-        PATENT = "patent", "Patent"
-        OTHER = "other", "Other"
+        JOURNAL = "journal", "학술지"
+        CONFERENCE = "conference", "학회 발표"
+        SURVEY = "survey", "서베이"
+        PATENT = "patent", "특허"
+        OTHER = "other", "기타"
 
     # 목록의 Presentation 탭에 들어가는 종류. 나머지는 Papers 탭.
     PRESENTATION_KINDS = [Kind.CONFERENCE]
@@ -36,6 +49,8 @@ class Publication(models.Model):
         verbose_name="관련 과제",
     )
     featured = models.BooleanField("대표 논문", default=False)
+
+    objects = PublicationQuerySet.as_manager()
 
     class Meta:
         verbose_name = "논문·특허"
@@ -63,7 +78,7 @@ class Publication(models.Model):
             return "DOI"
         if self.pdf and not self.url:
             return "PDF"
-        return "Link" if self.url else "Publications"
+        return "링크" if self.url else "목록"
 
     @property
     def is_presentation(self):

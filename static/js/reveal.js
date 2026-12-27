@@ -10,7 +10,7 @@
     { selector: ".ines-section-label, .ines-section-head, .ines-panel-head, .member-section-heading, .member-degree-head, .professor-section-head, .members-category-tabs, .about-hero-tabs, .about-section-head", type: "fade", step: 0 },
     { selector: ".ines-intro-content, .ines-resource-column, .section-local-nav, .member-filter-section", type: "fade", step: 90 },
     { selector: ".ines-research-item, .ines-project-card, .ines-news-item, .ines-paper-item", type: "up", step: 80 },
-    { selector: ".section-block .surface-card, .member-profile-card, .member-directory-row, .professor-summary, .about-feature, .about-facility-grid article, .contact-panel, .project-detail-main, .project-facts, .project-media-grid figure", type: "scale", step: 70 },
+    { selector: ".section-block .surface-card, .publication-row, .member-profile-card, .member-directory-row, .professor-summary, .about-feature, .about-facility-grid article, .contact-panel, .project-detail-main, .project-facts, .project-media-grid figure", type: "scale", step: 70 },
     { selector: ".project-detail-intro, .project-media-section .project-detail-section-head", type: "up", step: 70 },
     { selector: ".professor-detail-row", type: "up", step: 70 }
   ];
